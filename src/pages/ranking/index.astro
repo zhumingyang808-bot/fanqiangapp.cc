@@ -1,0 +1,191 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import AffiliateDisclosure from '@components/AffiliateDisclosure.astro';
+import AffiliateLink from '@components/AffiliateLink.astro';
+import CouponBadge from '@components/CouponBadge.astro';
+import { BRANDS, TOP_SIX_BRANDS } from '@data/brands';
+import { SITE } from '@data/site';
+
+const restBrands = BRANDS.slice(6);
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '机场推荐与多设备订阅列表',
+  numberOfItems: BRANDS.length,
+  itemListElement: TOP_SIX_BRANDS.map((b) => ({
+    '@type': 'ListItem',
+    position: b.rank,
+    name: b.name,
+    url: `${SITE.url}/brands/${b.id}/`,
+  })),
+};
+---
+
+<BaseLayout
+  title="机场推荐与30家服务商套餐对比｜多设备与专用客户端"
+  description="按编辑推荐顺序整理快狸、极连云、光年梯、大佬云、光速云、暮光加速及全部 30 家机场订阅服务，标注真实入门价格、优惠码与电脑/手机客户端兼容性。"
+  jsonLd={itemListSchema}
+>
+  <section class="section-tight">
+    <div class="container">
+      <Breadcrumb items={[{ label: '机场推荐' }]} />
+      <span class="eyebrow">共收录 {BRANDS.length} 家品牌 · 前 6 名重点推荐</span>
+      <h1>机场推荐与多设备使用条件</h1>
+
+      <div class="answer-box">
+        <div class="answer-box-title">电脑与手机共用订阅怎么挑？</div>
+        <p style="margin: 0;">
+          多设备用户选服务时，先核对<strong>设备在线数量限制</strong>、<strong>月付/年付/一次性重置规则</strong>与<strong>客户端接入方式</strong>（例如快狸提供 Windows / macOS / Android 自研专用客户端与 iOS 配套 Nextin，其余品牌的客户端接入指引请以用户后台实际说明为准）。以下前 6 名为本站编辑推荐重点服务，其余 24 家保持固定归档顺序便于横向对照。
+        </p>
+      </div>
+
+      <AffiliateDisclosure />
+
+      <h2>重点推荐前六名（01–06）</h2>
+      <div class="grid-2" style="margin-bottom: 40px;">
+        {TOP_SIX_BRANDS.map((brand) => (
+          <article class={`glass-card ${brand.rank === 1 ? 'lead-rank-card' : ''}`} style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="rank-pill">#{String(brand.rank).padStart(2, '0')}</span>
+                <h3 style="margin: 0; font-size: 1.25rem;">
+                  <a href={`/brands/${brand.id}/`}>{brand.name}</a>
+                </h3>
+              </div>
+              {brand.establishedYear && (
+                <span class="badge badge-neutral">开业：{brand.establishedYear}</span>
+              )}
+            </div>
+
+            {brand.rank === 1 && (
+              <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                <span class="badge badge-mint">Windows / macOS / Android 自研端</span>
+                <span class="badge">iOS 配套 Nextin</span>
+                <span class="badge badge-neutral">多设备使用</span>
+              </div>
+            )}
+
+            <div class="price-highlight-bar">
+              <strong>{brand.featuredPriceLabel}</strong>
+              {brand.featuredPriceSubnote && <span>{brand.featuredPriceSubnote}</span>}
+            </div>
+
+            <p style="margin: 0; font-size: 0.93rem;">{brand.tagline}</p>
+
+            <ul style="margin: 0; padding-left: 1.2em; font-size: 0.9rem; flex: 1;">
+              {brand.highlights.map((h) => (
+                <li style="margin-bottom: 4px;">{h}</li>
+              ))}
+            </ul>
+
+            <div style="font-size: 0.85rem; color: var(--text-muted);">
+              <strong>多端兼容：</strong>{brand.clientSupportNote}
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px;">
+              <CouponBadge coupon={brand.coupon} brandName={brand.name} />
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <AffiliateLink href={brand.affiliateUrl} active={brand.linkActive} ariaLabel={`前往${brand.name}官网`}>
+                  前往官网
+                </AffiliateLink>
+                {brand.rank === 1 && (
+                  <a href="/dedicated-clients/" class="btn btn-soft btn-sm">查看客户端指南</a>
+                )}
+                <a href={`/brands/${brand.id}/`} class="btn btn-secondary btn-sm">完整品牌档案</a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="section-header">
+        <div>
+          <h2>其余 24 家归档服务一览（07–30 固定顺序）</h2>
+          <p>如需按名称检索或按月付/年付/一次性周期对照，可前往<a href="/brands/">完整品牌数据库</a>或<a href="/plans/">40 条套餐价格页</a>。</p>
+        </div>
+        <a href="/plans/" class="btn btn-primary btn-sm">进入套餐价格账本</a>
+      </div>
+
+      <p class="table-scroll-hint">提示：小屏可左右滑动查看完整表格。</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>品牌名称</th>
+              <th>入门价格参考</th>
+              <th>资料优惠码</th>
+              <th>操作入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {restBrands.map((brand) => (
+              <tr>
+                <td><strong>#{String(brand.rank).padStart(2, '0')}</strong></td>
+                <td><a href={`/brands/${brand.id}/`}><strong>{brand.name}</strong></a></td>
+                <td>{brand.featuredPriceLabel}</td>
+                <td>
+                  {brand.coupon.status === 'active' && brand.coupon.code ? (
+                    <CouponBadge coupon={brand.coupon} brandName={brand.name} />
+                  ) : (
+                    <span style="font-size: 0.84rem; color: var(--text-muted);">以结算页为准</span>
+                  )}
+                </td>
+                <td>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                    <AffiliateLink
+                      href={brand.affiliateUrl}
+                      active={brand.linkActive}
+                      class="btn btn-soft btn-sm"
+                      ariaLabel={`前往${brand.name}官网`}
+                    >
+                      官网
+                    </AffiliateLink>
+                    <a href={`/brands/${brand.id}/`} class="btn btn-secondary btn-sm">档案</a>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lead-rank-card {
+    border-color: rgba(21, 69, 255, 0.35);
+    background: linear-gradient(155deg, #FFFFFF 0%, #EEF5FF 100%);
+  }
+  .rank-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 11px;
+    border-radius: 10px;
+    background: var(--brand-primary);
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 0.85rem;
+  }
+  .price-highlight-bar {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .price-highlight-bar strong {
+    font-size: 1.15rem;
+    color: var(--brand-deep);
+  }
+  .price-highlight-bar span {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+</style>

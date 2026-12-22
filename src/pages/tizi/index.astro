@@ -1,0 +1,50 @@
+---
+import { getEntry, render } from 'astro:content';
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import AffiliateDisclosure from '@components/AffiliateDisclosure.astro';
+import AffiliateLink from '@components/AffiliateLink.astro';
+import { TOP_SIX_BRANDS } from '@data/brands';
+
+const entry = await getEntry('topics', 'tizi');
+if (!entry) throw new Error('Missing topic: tizi');
+const { Content, headings } = await render(entry);
+---
+
+<ArticleLayout
+  title={entry.data.title}
+  h1={entry.data.h1}
+  description={entry.data.description}
+  category={entry.data.category}
+  summaryAnswer={entry.data.summaryAnswer}
+  updatedAt={entry.data.updatedAt}
+  headings={headings}
+  sources={entry.data.sources}
+  relatedLinks={entry.data.relatedLinks}
+  faqs={entry.data.faqs}
+  breadcrumbs={[{ label: '梯子推荐与选购指南' }]}
+>
+  <Content />
+
+  <section style="margin-top: 36px;">
+    <h2 id="top-picks">梯子选购参考：前六名重点服务一览</h2>
+    <AffiliateDisclosure compact={true} />
+    <div class="grid-2" style="margin-top: 14px;">
+      {TOP_SIX_BRANDS.map((brand) => (
+        <div class="surface-card" style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <strong><a href={`/brands/${brand.id}/`}>#{String(brand.rank).padStart(2, '0')} {brand.name}</a></strong>
+            <span class="badge">{brand.rank === 1 ? '四端专用客户端' : `推荐 #0${brand.rank}`}</span>
+          </div>
+          <div style="font-weight: 800; color: var(--brand-deep);">{brand.featuredPriceLabel}</div>
+          <p style="font-size: 0.88rem; margin: 0; flex: 1;">{brand.clientSupportNote}</p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <AffiliateLink href={brand.affiliateUrl} active={brand.linkActive} ariaLabel={`前往${brand.name}官网`}>
+              前往官网
+            </AffiliateLink>
+            <a href={`/brands/${brand.id}/`} class="btn btn-secondary btn-sm">查看档案</a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</ArticleLayout>

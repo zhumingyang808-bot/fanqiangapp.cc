@@ -1,0 +1,25 @@
+---
+import type { BrandCoupon } from '@data/brands';
+
+interface Props {
+  coupon: BrandCoupon;
+  brandName: string;
+}
+
+const { coupon, brandName } = Astro.props;
+---
+
+{coupon.status === 'active' && coupon.code ? (
+  <div class="coupon-box" data-coupon-box>
+    <span>优惠码</span>
+    <code class="coupon-code">{coupon.code}</code>
+    <button
+      type="button"
+      class="coupon-copy-btn"
+      data-copy-code={coupon.code}
+      aria-label={`复制${brandName}优惠码 ${coupon.code}`}
+    >
+      复制
+    </button>
+  </div>
+) : null}

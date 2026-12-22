@@ -1,0 +1,31 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="商业合作与推荐顺序说明｜翻墙应用指南"
+  description="透明披露翻墙应用指南的推广链接属性、佣金机制、编辑推荐顺序说明以及非商业开源参考链接的区分标准。"
+>
+  <section class="section-tight">
+    <div class="container" style="max-width: 880px;">
+      <Breadcrumb items={[{ label: '商业披露' }]} />
+      <span class="eyebrow">透明披露</span>
+      <h1>商业合作与推荐顺序说明</h1>
+      <div class="article-prose">
+        <h2>1. 商业推广链接说明</h2>
+        <p>
+          本站部分服务商官网入口包含商业推广链接。当你通过这些链接完成注册或购买时，本站可能会获得相应推广佣金，这不会额外增加你的官方结算费用。本站所有商业推广链接均统一采用 <code>target="_blank"</code> 与 <code>rel="sponsored nofollow noopener noreferrer"</code> 属性标识。
+        </p>
+        <h2>2. 推荐顺序与客观资料区分</h2>
+        <p>
+          本站在首页与机场推荐页呈现的品牌排序为本站编辑推荐顺序（前六名重点推荐快狸、极连云、光年梯、大佬云、光速云、暮光加速，其余 24 家保持固定归档顺序），用于帮助读者有序查阅各家套餐结构，不包装为通用测速榜。每家服务商的套餐价格、流量额度、优惠码条件与适用客户端均按核对资料如实展示，最终价格与权益以服务商结算页面为准。
+        </p>
+        <h2>3. 开源客户端与商业服务独立</h2>
+        <p>
+          本站介绍的开源客户端（如 Clash Verge Rev、v2rayN、v2rayNG、FlClash、Hiddify、sing-box）及官方技术文档链接均属于非商业参考资料，不添加推广属性，也与具体服务商保持独立。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

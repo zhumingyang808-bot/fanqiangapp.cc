@@ -1,0 +1,61 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="站内搜索｜翻墙应用指南"
+  description="按关键词搜索电脑与手机翻墙客户端、安装教程、故障排查、30家机场品牌档案与网络知识库文章。"
+  noindex={true}
+  pagefindIgnore={true}
+>
+  <section class="section-tight">
+    <div class="container" style="max-width: 920px;">
+      <Breadcrumb items={[{ label: '站内搜索' }]} />
+      <span class="eyebrow">Pagefind 静态全文检索</span>
+      <h1>站内搜索</h1>
+      <p style="margin-bottom: 24px;">
+        输入客户端名称（如 Clash Verge Rev、v2rayN、Shadowrocket）、系统平台、报错现象或机场品牌名进行检索。
+      </p>
+
+      <div class="glass-card">
+        <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+        <div id="pagefind-search"></div>
+        <noscript>
+          <p>请启用 JavaScript 使用站内检索，或直接浏览 <a href="/sitemap/">HTML 网站地图</a>。</p>
+        </noscript>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', () => {
+      const s = document.createElement('script');
+      s.src = '/pagefind/pagefind-ui.js';
+      s.onload = () => {
+        if (window.PagefindUI) {
+          new window.PagefindUI({
+            element: '#pagefind-search',
+            showSubResults: true,
+            showImages: false,
+            translations: {
+              placeholder: '搜索客户端、品牌、故障或知识文章…',
+              clear_search: '清空',
+              load_more: '加载更多结果',
+              zero_results: '未找到与“[SEARCH_TERM]”相关的页面，请尝试更简短的关键词。',
+              many_results: '共找到 [COUNT] 条与“[SEARCH_TERM]”相关的结果',
+              one_result: '共找到 1 条与“[SEARCH_TERM]”相关的结果',
+            },
+          });
+        }
+      };
+      s.onerror = () => {
+        const el = document.getElementById('pagefind-search');
+        if (el) {
+          el.innerHTML = '<p>搜索索引尚未构建，请先运行生产构建命令生成 Pagefind 索引，或浏览 <a href="/sitemap/">HTML 网站地图</a>。</p>';
+        }
+      };
+      document.head.appendChild(s);
+    });
+  </script>
+</BaseLayout>

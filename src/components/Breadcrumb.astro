@@ -1,0 +1,42 @@
+---
+import { canonicalUrl } from '@data/site';
+
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+
+const fullItems: BreadcrumbItem[] = [{ label: '首页', href: '/' }, ...items];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: fullItems.map((item, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: item.label,
+    ...(item.href ? { item: canonicalUrl(item.href) } : {}),
+  })),
+};
+---
+
+<nav aria-label="面包屑导航">
+  <ol class="breadcrumb">
+    {fullItems.map((item, idx) => (
+      <li>
+        {item.href && idx < fullItems.length - 1 ? (
+          <a href={item.href}>{item.label}</a>
+        ) : (
+          <span aria-current="page">{item.label}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

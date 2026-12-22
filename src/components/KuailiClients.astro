@@ -1,0 +1,765 @@
+---
+const platforms = [
+  {
+    id: 'windows',
+    name: 'Windows',
+    label: '自研专用客户端',
+    description:
+      '适合 Windows 台式机与笔记本电脑使用，按照品牌提供的客户端指引完成安装，减少复杂的手动配置操作。',
+    tip: '安装前请确认系统版本及处理器架构（x64 或 ARM64）。',
+    guideHref: '/dedicated-clients/windows/',
+    guideLabel: '查看 Windows 安装指南',
+  },
+  {
+    id: 'macos',
+    name: 'macOS',
+    label: '自研专用客户端',
+    description:
+      '面向 MacBook、iMac 等苹果电脑用户，提供对应的桌面客户端使用方案，减少手动处理规则文件的步骤。',
+    tip: '请先确认 Apple 芯片（M 系列）或 Intel 处理器及对应版本。',
+    guideHref: '/dedicated-clients/macos/',
+    guideLabel: '查看 Mac 兼容指南',
+  },
+  {
+    id: 'android',
+    name: 'Android',
+    label: '自研专用客户端',
+    description:
+      '安卓手机用户可以通过品牌提供的客户端获取渠道安装，减少在多个应用之间传递私人配置的操作。',
+    tip: '请通过品牌官方渠道获取安装包并核对应用来源与权限。',
+    guideHref: '/dedicated-clients/android/',
+    guideLabel: '查看安卓安装指南',
+  },
+  {
+    id: 'ios',
+    name: 'iOS',
+    label: 'Nextin 配套客户端',
+    description:
+      'iPhone / iPad 用户使用 Nextin 配套应用，按照快狸提供的 iOS 使用指引完成设置，步骤更清晰。',
+    tip: '请在 App Store 核对开发者 NEXTIN INC 及应用隐私说明。',
+    guideHref: '/dedicated-clients/ios-nextin/',
+    guideLabel: '查看苹果 Nextin 指南',
+    storeUrl: 'https://apps.apple.com/us/app/nextin/id6754002454',
+  },
+];
+
+const benefits = [
+  {
+    number: '01',
+    title: '简单上手',
+    text: '按照服务商提供的客户端使用指引操作，减少复杂的软件选择与配置步骤。',
+  },
+  {
+    number: '02',
+    title: '多平台覆盖',
+    text: 'Windows、macOS、Android 及 iOS 分别提供对应的使用方案，电脑与手机衔接更顺手。',
+  },
+  {
+    number: '03',
+    title: '减少配置传递',
+    text: '减少在聊天工具、第三方转换网站与多个应用之间复制敏感配置信息的需求，降低误分享风险。',
+  },
+  {
+    number: '04',
+    title: '降低配置出错概率',
+    text: '减少手动处理不同格式配置文件、版本差异和复杂参数的操作门槛。',
+  },
+  {
+    number: '05',
+    title: '获取渠道清晰',
+    text: '引导用户通过品牌官方渠道和正版应用商店获取对应客户端，减少误装仿冒软件的风险。',
+  },
+  {
+    number: '06',
+    title: '使用与维护更方便',
+    text: '集中提供版本说明、安装指南、常见问题与更新注意事项，后续排障路径更直接。',
+  },
+];
+---
+
+<section class="dedicated" id="dedicated-clients" aria-labelledby="dc-main-title">
+  <div class="dc-heading">
+    <span class="dc-label">专用客户端 · 电脑与手机优先方案</span>
+    <h2 id="dc-main-title">
+      自研专用客户端，<span>使用更简单</span>
+    </h2>
+    <p>
+      电脑与手机都有对应的使用方式，减少复杂配置，让日常使用更加省心。
+    </p>
+  </div>
+
+  <div class="dc-main">
+    <div class="dc-hero">
+      <div class="dc-orb" aria-hidden="true"></div>
+
+      <div class="dc-shield" aria-hidden="true">
+        <svg viewBox="0 0 120 120" fill="none">
+          <defs>
+            <linearGradient id="shieldGlass" x1="0" y1="0" x2=".8" y2=".9">
+              <stop stop-color="#FFFFFF" />
+              <stop offset=".45" stop-color="#96E6FF" />
+              <stop offset="1" stop-color="#4488FF" />
+            </linearGradient>
+            <linearGradient id="shieldCore" x2=".8" y2=".8">
+              <stop stop-color="#549AFF" />
+              <stop offset="1" stop-color="#1637D9" />
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="56" fill="#FFFFFF" fill-opacity=".10" stroke="#FFFFFF" stroke-opacity=".35" />
+          <path d="M60 9 101 25V55Q101 89 60 111Q19 89 19 55V25Z" fill="url(#shieldGlass)" stroke="#D8F8FF" stroke-width="2" />
+          <path d="M60 19 92 32V55Q92 82 60 100Q28 82 28 55V32Z" fill="url(#shieldCore)" stroke="#C7F4FF" />
+          <path d="M60 19 28 32V55Q28 82 60 100Z" fill="white" fill-opacity=".15" />
+          <rect x="45" y="53" width="30" height="23" rx="6" fill="#FFFFFF" />
+          <path d="M51 54V47a9 9 0 1 1 18 0V54" stroke="white" stroke-width="5" />
+          <path d="M60 62v5" stroke="#245BEA" stroke-width="4" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <div class="dc-content">
+        <span class="dc-brand">快狸 · 四端专用客户端方案</span>
+        <h3>
+          少一步转发，<br />
+          多一分私密。
+        </h3>
+        <p>
+          Windows、macOS 和安卓通过快狸自研客户端使用，iPhone / iPad 配合 Nextin 配套应用。减少在多个工具之间复制敏感配置的操作，从来源核验与权限管理开始保护账户与设备信息。
+        </p>
+
+        <div class="dc-tags">
+          <span>Windows / macOS 优先</span>
+          <span>Android 自研端</span>
+          <span>iOS 配套 Nextin</span>
+          <span>减少配置转发</span>
+        </div>
+
+        <div class="dc-hero-actions">
+          <a href="/dedicated-clients/" class="dc-primary">
+            进入专用客户端专题 →
+          </a>
+          <a href="/brands/kuaili/" class="dc-ghost">
+            查看快狸套餐与档案
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="dc-platforms">
+      <h3>选择你的设备</h3>
+      <p class="dc-platform-intro">
+        优先突出 Windows 与 macOS 桌面端，同时覆盖安卓与苹果手机。
+      </p>
+
+      {platforms.map((platform, index) => (
+        <details open={index === 0}>
+          <summary>
+            <span class="dc-icon" aria-hidden="true">
+              {platform.id === 'windows' && (
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M3 4.5 11.2 3.4V11.3H3V4.5Zm9.5-1.3L21 2v9.3h-8.5V3.2ZM3 12.7h8.2v7.9L3 19.5v-6.8Zm9.5 0H21V22l-8.5-1.2v-8.1Z" />
+                </svg>
+              )}
+              {platform.id === 'macos' && (
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="12" rx="2.5" />
+                  <path d="M2 19h20" />
+                </svg>
+              )}
+              {platform.id === 'android' && (
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="6" y="3" width="12" height="18" rx="3" />
+                  <path d="M10 17h4" />
+                  <circle cx="12" cy="7" r="1" fill="currentColor" stroke="none" />
+                </svg>
+              )}
+              {platform.id === 'ios' && (
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="7" y="2.5" width="10" height="19" rx="2.8" />
+                  <path d="M10.5 5.5h3" />
+                  <path d="M10.5 18.5h3" />
+                </svg>
+              )}
+            </span>
+            <strong>{platform.name}</strong>
+            <span class="dc-badge">{platform.label}</span>
+          </summary>
+
+          <div class="dc-detail">
+            <p>{platform.description}</p>
+            <small>{platform.tip}</small>
+            <div class="dc-detail-links">
+              <a href={platform.guideHref} class="dc-link">{platform.guideLabel} →</a>
+              {platform.storeUrl && (
+                <a
+                  href={platform.storeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="dc-link dc-link-ext"
+                >
+                  前往 App Store 查看 Nextin ↗
+                </a>
+              )}
+            </div>
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+
+  <div class="dc-benefit-heading">
+    <span class="dc-label">使用体验优势</span>
+    <h2>为什么优先选择专用客户端？</h2>
+    <p>
+      从实际使用场景出发，减少繁琐配置与误装风险；同时客观区分操作便利性、客户端权限与服务商隐私政策。
+    </p>
+  </div>
+
+  <div class="dc-benefits">
+    {benefits.map((item) => (
+      <article class="dc-benefit">
+        <span class="dc-number">{item.number}</span>
+        <h3>{item.title}</h3>
+        <p>{item.text}</p>
+      </article>
+    ))}
+  </div>
+
+  <div class="dc-privacy">
+    <div class="dc-privacy-copy">
+      <span class="dc-label">隐私保护专区</span>
+      <h3>少一步转发，多一分私密。</h3>
+      <p>
+        减少个人配置在不同工具之间的传递，从选择可靠的安装来源开始，保护自己的账户与设备信息。涵盖官方渠道核验、仿冒识别、权限管理、多设备登录安全与故障截图脱敏检查清单。
+      </p>
+      <ul class="dc-privacy-checks">
+        <li>仅从品牌官方渠道与正版应用商店获取安装包</li>
+        <li>反馈故障前对账户邮箱、个人配置与日志截图脱敏</li>
+        <li>公共或借用设备使用后及时退出登录并清理本地记录</li>
+      </ul>
+    </div>
+
+    <div class="dc-privacy-actions">
+      <a href="/dedicated-clients/privacy/" class="dc-secondary">
+        查看隐私保护检查清单 →
+      </a>
+      <a href="/dedicated-clients/comparison/" class="dc-outline">
+        专用 vs 通用客户端区别
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dedicated {
+    width: min(1380px, 100%);
+    margin: 0 auto;
+    padding: clamp(36px, 5vw, 68px) clamp(16px, 3vw, 36px);
+    color: #101A33;
+    scroll-margin-top: 90px;
+  }
+
+  .dedicated,
+  .dedicated * {
+    box-sizing: border-box;
+  }
+
+  .dedicated h2,
+  .dedicated h3,
+  .dedicated p {
+    margin: 0;
+  }
+
+  .dc-heading {
+    margin-bottom: 28px;
+  }
+
+  .dc-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #1648E8;
+    background: #E9F1FF;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+
+  .dc-heading h2,
+  .dc-benefit-heading h2 {
+    font-size: clamp(1.65rem, 3vw, 2.55rem);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    margin: 14px 0 10px;
+    font-weight: 800;
+    color: #0B1020;
+  }
+
+  .dc-heading h2 span {
+    color: #1545FF;
+  }
+
+  .dc-heading p,
+  .dc-benefit-heading p {
+    font-size: 1.02rem;
+    line-height: 1.85;
+    color: #475569;
+    max-width: 68ch;
+  }
+
+  .dc-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    padding: 12px;
+    gap: 14px;
+    border-radius: 30px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(21, 69, 255, 0.12);
+    box-shadow: 0 18px 48px rgba(16, 54, 216, 0.08);
+  }
+
+  .dc-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 22px;
+    padding: clamp(26px, 3.2vw, 48px);
+    background:
+      radial-gradient(ellipse at 100% 0%, #55AAFF, transparent 58%),
+      linear-gradient(135deg, #1032C6, #1545FF 68%, #2786FF);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+  }
+
+  .dc-orb {
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    top: -120px;
+    right: -70px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent 70%);
+    pointer-events: none;
+  }
+
+  .dc-shield {
+    position: absolute;
+    width: 22%;
+    max-width: 136px;
+    right: 24px;
+    top: 24px;
+    pointer-events: none;
+  }
+
+  .dc-shield svg {
+    display: block;
+    width: 100%;
+  }
+
+  @keyframes shieldFloat {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-7px) rotate(2deg); }
+  }
+
+  .dc-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+  }
+
+  .dc-brand {
+    display: inline-flex;
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .dc-content h3 {
+    font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+    line-height: 1.32;
+    margin: 22px 0 16px;
+    color: #FFFFFF;
+    font-weight: 800;
+    max-width: 72%;
+  }
+
+  .dc-content p {
+    color: #F1F7FF;
+    font-size: 0.98rem;
+    line-height: 1.85;
+    max-width: 48ch;
+  }
+
+  .dc-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 22px 0;
+  }
+
+  .dc-tags span {
+    padding: 5px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+
+  .dc-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .dc-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    background: #FFFFFF;
+    color: #1036D8;
+    padding: 11px 22px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.94rem;
+    box-shadow: 0 8px 24px rgba(10, 30, 100, 0.18);
+  }
+
+  .dc-primary:hover {
+    transform: translateY(-2px);
+    color: #1036D8;
+  }
+
+  .dc-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 11px 20px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  .dc-ghost:hover {
+    background: rgba(255, 255, 255, 0.24);
+    color: #FFFFFF;
+  }
+
+  .dc-platforms {
+    padding: clamp(18px, 2.6vw, 34px);
+    min-width: 0;
+  }
+
+  .dc-platforms h3 {
+    font-size: 1.45rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: #0B1020;
+  }
+
+  .dc-platform-intro {
+    font-size: 0.92rem;
+    color: #64748B;
+    margin-bottom: 16px !important;
+  }
+
+  .dc-platforms details {
+    border-bottom: 1px solid #E7EDF6;
+  }
+
+  .dc-platforms details:last-child {
+    border-bottom: none;
+  }
+
+  .dc-platforms summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    list-style: none;
+    cursor: pointer;
+    min-height: 68px;
+    padding: 10px 0;
+  }
+
+  .dc-platforms summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .dc-platforms summary::after {
+    content: "+";
+    margin-left: auto;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #1545FF;
+    flex-shrink: 0;
+  }
+
+  .dc-platforms details[open] summary::after {
+    content: "−";
+  }
+
+  .dc-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #E5F2FF, #D8E5FF);
+    color: #1545FF;
+  }
+
+  .dc-platforms summary strong {
+    font-size: 1.08rem;
+    color: #0B1020;
+  }
+
+  .dc-badge {
+    background: #ECF3FF;
+    color: #1036D8;
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+
+  .dc-detail {
+    padding: 0 8px 18px 58px;
+  }
+
+  .dc-detail p {
+    font-size: 0.92rem;
+    line-height: 1.8;
+    color: #475569;
+  }
+
+  .dc-detail small {
+    display: block;
+    font-size: 0.82rem;
+    color: #64748B;
+    margin-top: 8px;
+    line-height: 1.65;
+  }
+
+  .dc-detail-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 12px;
+  }
+
+  .dc-link {
+    display: inline-flex;
+    align-items: center;
+    color: #1545FF;
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+
+  .dc-link-ext {
+    color: #0F766E;
+  }
+
+  .dc-benefit-heading {
+    margin: 56px 0 24px;
+  }
+
+  .dc-benefits {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .dc-benefit {
+    padding: 24px;
+    border: 1px solid #E3ECFA;
+    border-radius: 22px;
+    background: #FFFFFF;
+    box-shadow: 0 8px 26px rgba(21, 69, 255, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .dc-benefit:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 34px rgba(21, 69, 255, 0.1);
+  }
+
+  .dc-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: #EAF2FF;
+    color: #1545FF;
+    font-weight: 800;
+    font-size: 0.98rem;
+  }
+
+  .dc-benefit h3 {
+    margin: 14px 0 8px;
+    font-size: 1.15rem;
+    font-weight: 750;
+    color: #0B1020;
+  }
+
+  .dc-benefit p {
+    font-size: 0.92rem;
+    line-height: 1.8;
+    color: #475569;
+  }
+
+  .dc-privacy {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    background: linear-gradient(110deg, #E7F3FF, #FFFFFF 55%, #EAEFFF);
+    margin-top: 24px;
+    padding: clamp(22px, 3vw, 34px);
+    border-radius: 24px;
+    border: 1px solid #DDE8FA;
+  }
+
+  .dc-privacy-copy {
+    min-width: 0;
+  }
+
+  .dc-privacy h3 {
+    font-size: clamp(1.25rem, 2vw, 1.55rem);
+    margin: 10px 0 8px;
+    color: #0B1020;
+  }
+
+  .dc-privacy p {
+    font-size: 0.94rem;
+    color: #475569;
+    line-height: 1.8;
+    max-width: 64ch;
+  }
+
+  .dc-privacy-checks {
+    margin: 12px 0 0;
+    padding-left: 1.25em;
+    font-size: 0.88rem;
+    color: #334155;
+  }
+
+  .dc-privacy-checks li {
+    margin-bottom: 4px;
+  }
+
+  .dc-privacy-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .dc-secondary {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+    padding: 11px 22px;
+    background: #1545FF;
+    color: #FFFFFF;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  .dc-secondary:hover {
+    background: #1036D8;
+    color: #FFFFFF;
+  }
+
+  .dc-outline {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 42px;
+    padding: 9px 20px;
+    background: #FFFFFF;
+    color: #1036D8;
+    border: 1px solid rgba(21, 69, 255, 0.25);
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+
+  @media (max-width: 1024px) {
+    .dc-main {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .dc-benefits {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .dc-privacy {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .dc-privacy-actions {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .dc-main {
+      padding: 8px;
+      border-radius: 22px;
+    }
+    .dc-hero {
+      padding: 22px;
+      border-radius: 16px;
+    }
+    .dc-shield {
+      width: 68px;
+      right: 16px;
+      top: 16px;
+    }
+    .dc-content h3 {
+      max-width: 74%;
+    }
+    .dc-platforms {
+      padding: 14px;
+    }
+    .dc-platforms summary {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .dc-detail {
+      padding: 0 0 16px;
+    }
+    .dc-benefits {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+    .dc-hero-actions,
+    .dc-privacy-actions {
+      width: 100%;
+    }
+    .dc-primary,
+    .dc-ghost,
+    .dc-secondary,
+    .dc-outline {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dc-shield { animation: none; }
+    .dc-benefit, .dc-primary { transition: none; }
+  }
+</style>

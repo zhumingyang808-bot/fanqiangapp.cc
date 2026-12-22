@@ -1,0 +1,173 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { CLIENT_APPS, type ClientApp } from '@data/applications';
+import { SITE } from '@data/site';
+
+export function getStaticPaths() {
+  return CLIENT_APPS.map((app) => ({
+    params: { id: app.id },
+    props: { app },
+  }));
+}
+
+interface Props {
+  app: ClientApp;
+}
+
+const { app } = Astro.props;
+const peers = CLIENT_APPS.filter(
+  (c) => c.id !== app.id && c.platforms.some((p) => app.platforms.includes(p)),
+).slice(0, 4);
+
+const softwareSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: app.name,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: app.platforms.map((p) => p.toUpperCase()).join(', '),
+  url: `${SITE.url}/apps/${app.id}/`,
+  softwareHelp: app.officialUrl,
+  dateModified: app.verifiedAt,
+};
+---
+
+<BaseLayout
+  title={`${app.name} 客户端档案｜系统兼容、官方渠道、授权费用与备份指南`}
+  description={`${app.name}（${app.aliases.join(' / ')}）详细资料：支持 ${app.platforms.join('/')}，内核 ${app.core}，涵盖官方下载来源、适用人群、已知限制与换机备份方法。`}
+  ogType="article"
+  jsonLd={softwareSchema}
+>
+  <section class="section-tight">
+    <div class="container" style="max-width: 1080px;">
+      <Breadcrumb items={[{ label: '客户端中心', href: '/apps/' }, { label: app.name }]} />
+
+      <div class="glass-card" style="margin-bottom: 28px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;">
+          <div style="display: flex; align-items: center; gap: 16px;">
+            <span
+              style={`width:58px;height:58px;border-radius:16px;background:${app.accentColor};color:#fff;font-weight:800;font-size:1.25rem;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;`}
+              aria-hidden="true"
+            >
+              {app.monogram}
+            </span>
+            <div>
+              <span class="badge">{app.categoryLabel}</span>
+              <h1 style="margin: 6px 0 4px; font-size: clamp(1.6rem, 3vw, 2.3rem);">{app.name}</h1>
+              <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);">
+                常见别名：{app.aliases.join(' / ')} · 维护者：{app.developer}
+              </p>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <a
+              href={app.officialUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary btn-sm"
+            >
+              访问官方发布渠道 ↗
+            </a>
+            <a href={`/compare/?a=${app.id}`} class="btn btn-secondary btn-sm">与其他客户端对比</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 01. 核心结论 -->
+      <div class="answer-box">
+        <div class="answer-box-title">01. 核心结论与定位</div>
+        <p style="margin: 0;">{app.summary}</p>
+      </div>
+
+      <!-- 02–06. 规格参数总表 -->
+      <h2>软件规格、系统要求与官方来源</h2>
+      <div class="table-wrap" style="margin-bottom: 30px;">
+        <table class="data-table">
+          <tbody>
+            <tr><th>软件用途</th><td>{app.categoryLabel}（仅负责客户端运行与协议解析，不含网络订阅流量）</td></tr>
+            <tr><th>底层核心</th><td>{app.core}</td></tr>
+            <tr><th>支持平台</th><td>{app.platforms.map((p) => p.toUpperCase()).join('、')}</td></tr>
+            <tr><th>架构与形态</th><td>{app.architectures.join('；')}</td></tr>
+            <tr><th>最低系统要求</th><td>{app.minimumOS}</td></tr>
+            <tr><th>支持配置格式</th><td>{app.supportedFormats.join('、')}</td></tr>
+            <tr><th>维护状态</th><td>{app.maintenanceStatus}（资料核查日期：{app.verifiedAt}）</td></tr>
+            <tr><th>价格与授权</th><td>{app.pricingModel}（协议/许可：{app.license}）</td></tr>
+            <tr>
+              <th>官方获取渠道</th>
+              <td>
+                <a href={app.officialUrl} target="_blank" rel="noopener noreferrer">{app.officialUrl}</a>
+                （{app.sourceLabel}）
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 07–09. 功能、适用人群与限制 -->
+      <div class="grid-3" style="margin-bottom: 30px;">
+        <div class="surface-card">
+          <h3>主要功能亮点</h3>
+          <ul>
+            {app.features.map((f) => <li>{f}</li>)}
+          </ul>
+        </div>
+        <div class="surface-card">
+          <h3>适合哪些用户</h3>
+          <ul>
+            {app.bestFor.map((b) => <li>{b}</li>)}
+          </ul>
+        </div>
+        <div class="surface-card">
+          <h3>已知限制与边界</h3>
+          <ul>
+            {app.limitations.map((l) => <li>{l}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <!-- 10–11. 安装准备与更新备份 -->
+      <div class="grid-2" style="margin-bottom: 30px;">
+        <div class="surface-card">
+          <h3>安装前准备事项</h3>
+          <ol style="padding-left: 1.3em;">
+            <li>先核对本机操作系统与 CPU 架构（如 Windows x64/ARM64、Mac arm64/Intel、Android arm64-v8a）。</li>
+            <li>始终从上方官方 GitHub 仓库或对应官方应用商店获取安装包，切勿安装来历不明的修改包。</li>
+            <li>准备服务商提供的兼容订阅链接；仅支持相同协议并不意味着所有自定义规则字段都通用。</li>
+          </ol>
+        </div>
+        <div class="surface-card">
+          <h3>更新与换机备份说明</h3>
+          <p>{app.backupSupport}</p>
+          <p style="margin-bottom: 0; font-size: 0.9rem;">
+            配套工具：<a href="/move/">打开换机与重装备份清单 →</a> · <a href="/guides/version-record/">如何记录版本号与报错信息 →</a>
+          </p>
+        </div>
+      </div>
+
+      <!-- 13. 同类软件对比 -->
+      <h2>同平台同类软件对比</h2>
+      <div class="grid-4" style="margin-bottom: 30px;">
+        {peers.map((peer) => (
+          <a href={`/compare/?a=${app.id}&b=${peer.id}`} class="surface-card" style="display: block; color: inherit;">
+            <strong style="display: block; margin-bottom: 4px;">{app.name} vs {peer.name}</strong>
+            <span style="font-size: 0.84rem; color: var(--text-muted);">对照内核、费用、平台与备份差异 →</span>
+          </a>
+        ))}
+      </div>
+
+      <!-- 14–15. 相关教程、故障与来源 -->
+      <div class="surface-card">
+        <h3>相关教程、故障排查与资料来源</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+          <a href="/picker/" class="btn btn-soft btn-sm">双设备选择器</a>
+          <a href="/guides/" class="btn btn-secondary btn-sm">安装与备份教程</a>
+          <a href="/fix/" class="btn btn-secondary btn-sm">多设备故障排查</a>
+          <a href="/plans/" class="btn btn-secondary btn-sm">查看配套订阅费用</a>
+        </div>
+        <p style="margin: 0; font-size: 0.85rem; color: var(--text-muted);">
+          资料来源：{app.sourceLabel}（<a href={app.officialUrl} target="_blank" rel="noopener noreferrer">{app.officialUrl}</a>） · 最近核查日期：{app.verifiedAt} · 如发现版本或渠道变更，欢迎通过<a href="/corrections/">资料纠错页</a>反馈。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

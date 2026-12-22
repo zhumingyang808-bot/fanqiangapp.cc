@@ -1,0 +1,45 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { getCollection } from 'astro:content';
+
+const entries = await getCollection('knowledge');
+const categories = Array.from(new Set(entries.map((e) => e.data.category)));
+---
+
+<BaseLayout
+  title="网络知识库｜客户端架构、线路协议、计费周期与多设备原理"
+  description="收录 15 篇原创中文网络知识文章，涵盖客户端与核心区别、每30天刷新与自然月重置、IEPL/IPLC 线路、系统代理与 TUN、DNS 差异及报错截图脱敏。"
+>
+  <section class="section-tight">
+    <div class="container">
+      <Breadcrumb items={[{ label: '网络知识库' }]} />
+      <span class="eyebrow">六大分类 · 共 {entries.length} 篇独立原创知识文章</span>
+      <h1>网络知识库：从客户端机制到多设备计费原理</h1>
+      <p style="max-width: 72ch; margin-bottom: 32px;">
+        每篇文章聚焦一个明确的实际疑问，先给出简明结论，再拆解适用条件、底层原理、对照表与常见误区，帮助你在电脑与手机端少走弯路。
+      </p>
+
+      {categories.map((cat) => {
+        const list = entries.filter((e) => e.data.category === cat);
+        return (
+          <section style="margin-bottom: 36px;">
+            <h2>{cat}（{list.length} 篇）</h2>
+            <div class="grid-3">
+              {list.map((entry) => (
+                <a href={`/knowledge/${entry.id}/`} class="glass-card" style="display: flex; flex-direction: column; gap: 10px; color: inherit;">
+                  <span class="badge">{entry.data.category}</span>
+                  <h3 style="margin: 0; font-size: 1.12rem;">{entry.data.h1}</h3>
+                  <p style="margin: 0; font-size: 0.9rem; color: var(--text-body); flex: 1;">
+                    {entry.data.summaryAnswer.slice(0, 88)}…
+                  </p>
+                  <span style="font-size: 0.85rem; font-weight: 700; color: var(--brand-primary);">阅读全文 →</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>

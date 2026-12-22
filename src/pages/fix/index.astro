@@ -1,0 +1,210 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+
+const branches = [
+  {
+    id: 'dedicated-install-arch',
+    title: '专用客户端安装或版本架构异常',
+    summary: '常见于下载安装包与系统芯片架构不匹配、系统安全拦截、非官方渠道包签名冲突或 iOS 商店地区不一致。',
+    steps: [
+      '先核对安装包是否来自服务商用户后台或官方说明页，切勿使用第三方聚合下载站或陌生网盘分享文件。',
+      'Windows 核对 x64 与 ARM64 版本，macOS 区分 Apple Silicon（M 系列）与 Intel 芯片版本，Android 优先核对官方 APK 架构与签名。',
+      'macOS 首次打开提示无法验证开发者时，按系统“隐私与安全性”官方指引确认来源后再决定是否放行。',
+      'iOS 使用 Nextin 等配套应用时，核对 App Store 登录地区与开发者信息，避免误装同名仿冒应用。',
+    ],
+    deepLink: '/dedicated-clients/faq/',
+    deepLabel: '阅读专用客户端常见问题（FAQ）',
+    secondaryLink: '/dedicated-clients/privacy/',
+    secondaryLabel: '查看安装校验与隐私边界',
+  },
+  {
+    id: 'dedicated-login-update',
+    title: '专用客户端登录、更新或启动异常',
+    summary: '多与系统时间偏差、旧版代理配置残留、应用内更新未完成或账号状态变更有关。',
+    steps: [
+      '确认设备系统时间已开启自动校准，并检查服务商用户后台登录状态及套餐有效期。',
+      '更新客户端前先在旧版内关闭系统代理/增强模式并彻底退出进程，再从官方渠道覆盖或重新安装。',
+      '若更新后启动闪退或网络中断，先检查系统网络设置中是否残留代理地址，再记录版本号与报错提示。',
+      '向官方客服反馈前，先遮挡账号邮箱、订单号与个人敏感信息，切勿在公开渠道发送账号凭据。',
+    ],
+    deepLink: '/dedicated-clients/faq/',
+    deepLabel: '阅读专用客户端排查 FAQ',
+    secondaryLink: '/dedicated-clients/privacy/',
+    secondaryLabel: '阅读隐私与排错安全说明',
+  },
+  {
+    id: 'phone-only',
+    title: '手机正常，但电脑无法联网',
+    summary: '说明订阅与线路本身可用，问题通常出在电脑系统代理、端口冲突、系统时间偏差或 TUN 权限。',
+    steps: [
+      '核对电脑系统时间是否与标准北京时间误差超过 60 秒（VMess/TLS 握手对时间高度敏感）。',
+      '检查客户端是否开启“系统代理”或“TUN 模式”，并确认浏览器未安装冲突的旧代理扩展（如旧版 SwitchyOmega 规则）。',
+      '排查本地端口（常见 7890 / 7897 / 10808）是否被多个同时运行的客户端占用。',
+      '在客户端内点击测试当前节点延迟，确认不是单独选到了过期或维护节点。',
+    ],
+    deepLink: '/fix/phone-only/',
+    deepLabel: '阅读完整图文排查：手机正常电脑异常',
+  },
+  {
+    id: 'browser-only',
+    title: '浏览器正常，但桌面软件/终端/AI 应用异常',
+    summary: '典型原因是仅开启了 HTTP 系统代理，而命令行或部分桌面程序不读取系统代理设置。',
+    steps: [
+      '在 Clash Verge Rev / FlClash / v2rayN 中开启 TUN（虚拟网卡/增强模式），让系统层接管非浏览器流量。',
+      '若不便开启 TUN，在终端手动配置 HTTP_PROXY / HTTPS_PROXY 环境变量指向本地混合端口。',
+      '排查目标应用本身是否存在地区或账号风控限制，勿将账号限制误判为网络断连。',
+    ],
+    deepLink: '/fix/browser-only/',
+    deepLabel: '阅读专题：浏览器正常但应用异常',
+  },
+  {
+    id: 'after-exit',
+    title: '关闭或卸载客户端后，电脑彻底打不开任何网页',
+    summary: '异常退出导致系统代理地址（如 127.0.0.1:7897）残留在操作系统网络设置中。',
+    steps: [
+      'Windows：打开“设置 → 网络和 Internet → 代理”，关闭“使用代理服务器”。',
+      'macOS：打开“系统设置 → 网络 → 当前 Wi-Fi/以太网 → 详细信息 → 代理”，取消勾选网页代理与 SOCKS 代理。',
+      '养成退出客户端前先关闭“系统代理”与“TUN 模式”的习惯。',
+    ],
+    deepLink: '/fix/after-exit/',
+    deepLabel: '阅读恢复步骤：退出客户端后断网恢复',
+  },
+  {
+    id: 'mobile-only',
+    title: '电脑正常，但手机连接断开或后台自动停止',
+    summary: '多与国产安卓系统后台省电策略、iOS 按需连接设置或手机端过期规则缓存有关。',
+    steps: [
+      'Android：在系统电池设置中将该客户端设为“无限制”，并在最近任务中锁定后台。',
+      'iOS：检查是否同时开启了多个 VPN 配置，或在 Shadowrocket 中更新远程规则集。',
+      '确认服务商是否限制同时在线设备数，避免超过配额触发掉线。',
+    ],
+    deepLink: '/fix/background/',
+    deepLabel: '阅读专题：手机后台自动停止排查',
+  },
+  {
+    id: 'desktop-update',
+    title: '客户端更新后无法启动或闪退',
+    summary: '常见于内核权限未同步、架构包选错（arm64 与 x64 混装）或旧配置字段与新内核不兼容。',
+    steps: [
+      '先备份配置目录，不要直接删除用户数据文件夹。',
+      '核对下载的安装包架构与操作系统位数是否一致。',
+      '如遇安卓覆盖安装提示“签名冲突”，备份订阅后卸载旧版再安装官方签名包。',
+    ],
+    deepLink: '/fix/desktop-update/',
+    deepLabel: '阅读专题：客户端升级启动失败处理',
+  },
+  {
+    id: 'purchase-issue',
+    title: 'iPhone 搜不到应用或已购买又提示付款',
+    summary: '通常与 App Store 登录地区、账户切换方式或同名仿冒软件混淆有关。',
+    steps: [
+      '确认当前仅在 App Store（而非系统 iCloud）登录原购买外区 Apple 账户。',
+      '通过 App Store 右上角头像 →“已购项目”中直接重新下载，而非重新点击购买按钮。',
+      '核对开发者名称，防止误点名称相近的高仿应用。',
+    ],
+    deepLink: '/fix/purchase/',
+    deepLabel: '阅读专题：已购买又提示付款与搜不到处理',
+  },
+];
+
+const fixArticles = [
+  { href: '/fix/phone-only/', title: '手机正常电脑异常排查' },
+  { href: '/fix/browser-only/', title: '浏览器正常但应用异常' },
+  { href: '/fix/after-exit/', title: '客户端退出后电脑无法联网' },
+  { href: '/fix/desktop-update/', title: '电脑客户端升级启动失败' },
+  { href: '/fix/app-store-missing/', title: 'App Store 搜不到应用' },
+  { href: '/fix/android-install-error/', title: '安卓安装失败排查' },
+  { href: '/fix/update-conflict/', title: '应用更新签名冲突' },
+  { href: '/fix/battery/', title: '手机应用耗电异常' },
+  { href: '/fix/background/', title: '手机后台自动停止' },
+  { href: '/fix/storage/', title: '应用存储空间异常' },
+  { href: '/fix/purchase/', title: '已购买又提示付款' },
+  { href: '/fix/after-update/', title: '手机更新后闪退问题' },
+];
+---
+
+<BaseLayout
+  title="多设备故障诊断助手｜电脑与手机翻墙软件常见问题排查"
+  description="按现象交互排查手机正常电脑异常、浏览器正常应用异常、客户端退出断网、后台自动停止与 App Store 购买问题，无需填写任何订阅或账号信息。"
+>
+  <section class="section-tight">
+    <div class="container" style="max-width: 1120px;">
+      <Breadcrumb items={[{ label: '故障排查' }]} />
+      <span class="eyebrow">原创交互工具 03 · 无需填写账号或订阅地址</span>
+      <h1>多设备故障诊断助手</h1>
+      <p style="max-width: 72ch; margin-bottom: 24px;">
+        点击你当前遇到的实际现象，系统将展示对应的核心原因、逐步排查顺序与恢复办法。反馈截图给客服前，建议先阅读<a href="/knowledge/redaction/">报错截图脱敏指南</a>。
+      </p>
+
+      <div class="fix-tabs" role="tablist" aria-label="选择故障现象">
+        {branches.map((b, idx) => (
+          <button
+            type="button"
+            role="tab"
+            class={`btn btn-sm ${idx === 0 ? 'btn-primary' : 'btn-secondary'}`}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-branch-btn={b.id}
+          >
+            {b.title}
+          </button>
+        ))}
+      </div>
+
+      <div id="branch-output" class="glass-card" style="margin: 20px 0 36px;">
+        {branches.map((b, idx) => (
+          <div data-branch-panel={b.id} style={idx === 0 ? '' : 'display:none;'}>
+            <span class="badge badge-mint">现象诊断</span>
+            <h2 style="margin: 8px 0 8px;">{b.title}</h2>
+            <p style="font-weight: 600; color: var(--text-heading);">{b.summary}</p>
+            <ol style="padding-left: 1.35em; margin: 14px 0 20px;">
+              {b.steps.map((s) => (
+                <li style="margin-bottom: 8px;">{s}</li>
+              ))}
+            </ol>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+              <a href={b.deepLink} class="btn btn-primary btn-sm">{b.deepLabel} →</a>
+              <a href={b.secondaryLink || '/guides/version-record/'} class="btn btn-secondary btn-sm">
+                {b.secondaryLabel || '记录版本与报错日志'}
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <h2>全部 12 篇故障专项排查指南</h2>
+      <div class="grid-3">
+        {fixArticles.map((item) => (
+          <a href={item.href} class="surface-card" style="display: block; font-weight: 700; color: var(--text-heading);">
+            {item.title} →
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    document.querySelectorAll('[data-branch-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-branch-btn');
+        document.querySelectorAll('[data-branch-btn]').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('btn-primary', active);
+          b.classList.toggle('btn-secondary', !active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        document.querySelectorAll('[data-branch-panel]').forEach((panel) => {
+          panel.style.display = panel.getAttribute('data-branch-panel') === id ? 'block' : 'none';
+        });
+      });
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  .fix-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="翻墙应用指南 Logo">
+  <defs>
+    <linearGradient id="bgGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="55%" stop-color="#1545FF"/>
+      <stop offset="100%" stop-color="#1036D8"/>
+    </linearGradient>
+    <linearGradient id="glassWin" x1="16" y1="16" x2="50" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#DCEBFF" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="mintAccent" x1="34" y1="28" x2="52" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#59DCC2"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#bgGrad)"/>
+  <rect x="12" y="15" width="32" height="24" rx="6" fill="url(#glassWin)" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.2"/>
+  <circle cx="17" cy="20" r="1.5" fill="#1545FF" fill-opacity="0.7"/>
+  <circle cx="22" cy="20" r="1.5" fill="#59DCC2"/>
+  <rect x="16" y="25" width="16" height="2.8" rx="1.4" fill="#1545FF" fill-opacity="0.35"/>
+  <rect x="16" y="30.5" width="11" height="2.8" rx="1.4" fill="#1545FF" fill-opacity="0.22"/>
+  <rect x="33" y="25" width="19" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.4"/>
+  <rect x="37" y="31" width="11" height="8" rx="3" fill="url(#mintAccent)"/>
+  <rect x="39" y="44" width="7" height="2.5" rx="1.25" fill="#1545FF" fill-opacity="0.5"/>
+</svg>

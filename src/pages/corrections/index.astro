@@ -1,0 +1,29 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="资料纠错与变更记录｜翻墙应用指南"
+  description="记录翻墙应用指南客户端档案、套餐价格、优惠码与故障排查文档的核查更新历史与纠错说明。"
+>
+  <section class="section-tight">
+    <div class="container" style="max-width: 880px;">
+      <Breadcrumb items={[{ label: '资料纠错与变更记录' }]} />
+      <span class="eyebrow">持续维护台账</span>
+      <h1>资料纠错与变更记录</h1>
+      <div class="article-prose">
+        <p>
+          软件版本、商店地区政策及服务商套餐价格会随时间调整。本站仅在完成实质性资料核对后更新页面日期，并在此留存重要变更记录。
+        </p>
+        <h2>2026-12-22｜V2.0 电脑优先架构与统一数据源上线</h2>
+        <ul>
+          <li>完成全站升级为“电脑端第一优先、手机端完整覆盖”架构，上线五大系统专题（Windows / macOS / Linux / iOS / Android）与 12 款客户端独立档案。</li>
+          <li>同步最新 30 家品牌资料与 40 条套餐记录：更新快狸小狸基础版为原价 ¥22/月、优惠码 <code>kl888</code> 8 折参考 ¥17.60/月（150GB），移除历史旧版套餐口径。</li>
+          <li>对存在大小写或前后差异的优惠码暂停前台展示，对 HTTP 明文入口暂缓跳转激活。</li>
+          <li>上线四款本地交互工具：双设备客户端选择器、客户端横向比较工具、多设备故障诊断助手、换机与重装备份清单。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

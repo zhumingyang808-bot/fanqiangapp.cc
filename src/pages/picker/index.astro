@@ -1,0 +1,314 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { CLIENT_APPS } from '@data/applications';
+
+const appsPayload = CLIENT_APPS.map((a) => ({
+  id: a.id,
+  name: a.name,
+  category: a.category,
+  categoryLabel: a.categoryLabel,
+  platforms: a.platforms,
+  core: a.core,
+  pricingModel: a.pricingModel,
+  isFree: a.pricingModel.includes('免费'),
+  minimumOS: a.minimumOS,
+  sourceLabel: a.sourceLabel,
+  summary: a.summary,
+  limitations: a.limitations,
+}));
+---
+
+<BaseLayout
+  title="电脑与手机双设备客户端选择器｜按系统组合匹配翻墙软件"
+  description="同时选择你的电脑系统（Windows/macOS/Linux）与手机系统（iPhone/iPad/Android），即时筛选共同适用的跨平台客户端与分端主力方案。"
+>
+  <section class="section-tight">
+    <div class="container" style="max-width: 1120px;">
+      <Breadcrumb items={[{ label: '双设备客户端选择器' }]} />
+      <span class="eyebrow">原创交互工具 01 · 本地运算，不收集订阅信息</span>
+      <h1>电脑与手机双设备客户端选择器</h1>
+      <p style="max-width: 72ch; margin-bottom: 24px;">
+        先选择你的使用方式：如果你更倾向直接跟随服务商配套应用（如快狸四端专用客户端），可直接查看分平台指引；如果你打算自行配置通用开源或买断客户端，可切换至“比较通用客户端”按系统组合筛选。
+      </p>
+
+      <div class="mode-tabs" role="tablist" aria-label="选择客户端使用模式" style="margin-bottom: 24px;">
+        <button
+          type="button"
+          role="tab"
+          id="tab-dedicated"
+          class="btn btn-primary"
+          aria-selected="true"
+          aria-controls="panel-dedicated"
+        >
+          我想使用服务商专用客户端
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-generic"
+          class="btn btn-secondary"
+          aria-selected="false"
+          aria-controls="panel-generic"
+        >
+          我想比较通用客户端
+        </button>
+      </div>
+
+      <div id="panel-dedicated" role="tabpanel" aria-labelledby="tab-dedicated">
+        <div class="glass-card" style="margin-bottom: 24px;">
+          <span class="badge badge-mint" style="margin-bottom: 10px;">默认模式 · 专用客户端四平台指引</span>
+          <h2 style="margin-bottom: 10px;">按你的设备进入对应专用客户端指引</h2>
+          <p style="margin-bottom: 18px; color: var(--text-muted);">
+            以快狸为例：Windows / macOS / Android 均通过快狸自研专用客户端使用，iOS 通过 Nextin 配套应用使用，不限制同时使用客户端数量。请务必通过品牌用户后台或官方说明页面核对对应版本与架构，切勿从第三方聚合下载站获取安装包。
+          </p>
+
+          <div class="grid-2" style="margin-bottom: 18px;">
+            <article class="surface-card" style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <strong>Windows 专用客户端</strong>
+                <span class="badge badge-mint">快狸自研端</span>
+              </div>
+              <p style="margin: 0; font-size: 0.9rem;">核对 Windows 10/11 系统位数（x64 / ARM64），查看官方获取、安装与退出后网络恢复要点。</p>
+              <div style="margin-top: auto; padding-top: 6px;">
+                <a href="/dedicated-clients/windows/" class="btn btn-primary btn-sm">查看 Windows 指南 →</a>
+              </div>
+            </article>
+
+            <article class="surface-card" style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <strong>macOS 专用客户端</strong>
+                <span class="badge badge-mint">快狸自研端</span>
+              </div>
+              <p style="margin: 0; font-size: 0.9rem;">区分 Apple Silicon（M 系列）与 Intel 芯片安装包，处理首次打开安全提示与系统代理权限。</p>
+              <div style="margin-top: auto; padding-top: 6px;">
+                <a href="/dedicated-clients/macos/" class="btn btn-primary btn-sm">查看 macOS 指南 →</a>
+              </div>
+            </article>
+
+            <article class="surface-card" style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <strong>Android 专用客户端</strong>
+                <span class="badge badge-mint">快狸自研端</span>
+              </div>
+              <p style="margin: 0; font-size: 0.9rem;">了解官方 APK 校验、国产系统后台保活与电池无限制设置，避免息屏断连或签名冲突。</p>
+              <div style="margin-top: auto; padding-top: 6px;">
+                <a href="/dedicated-clients/android/" class="btn btn-primary btn-sm">查看 Android 指南 →</a>
+              </div>
+            </article>
+
+            <article class="surface-card" style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <strong>iPhone / iPad（iOS）</strong>
+                <span class="badge">Nextin 配套应用</span>
+              </div>
+              <p style="margin: 0; font-size: 0.9rem;">通过 Nextin 配套应用接入，核对 App Store 商店地区、账户切换安全与 VPN 配置权限。</p>
+              <div style="margin-top: auto; padding-top: 6px;">
+                <a href="/dedicated-clients/ios-nextin/" class="btn btn-primary btn-sm">查看 iOS Nextin 指南 →</a>
+              </div>
+            </article>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <a href="/dedicated-clients/privacy/" class="btn btn-secondary btn-sm">安装校验与隐私安全说明</a>
+            <a href="/brands/kuaili/" class="btn btn-soft btn-sm">查看快狸完整品牌档案与套餐</a>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-generic" role="tabpanel" aria-labelledby="tab-generic" style="display: none;">
+        <div class="glass-card" style="margin-bottom: 28px;">
+          <form id="picker-form" class="grid-3">
+            <div>
+              <label for="desktop-os" class="field-label">1. 选择电脑系统</label>
+              <select id="desktop-os" class="select-input">
+                <option value="windows" selected>Windows (10 / 11)</option>
+                <option value="macos">macOS (Apple Silicon / Intel)</option>
+                <option value="linux">Linux 桌面 / 终端</option>
+                <option value="none">暂不使用电脑端</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="mobile-os" class="field-label">2. 选择手机 / 平板系统</label>
+              <select id="mobile-os" class="select-input">
+                <option value="ios" selected>iPhone / iPad (iOS)</option>
+                <option value="android">Android 安卓手机</option>
+                <option value="none">暂不使用手机端</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="pref-mode" class="field-label">3. 使用习惯与预算偏好</label>
+              <select id="pref-mode" class="select-input">
+                <option value="all" selected>综合查看（含免费与付费）</option>
+                <option value="free">仅看免费开源客户端</option>
+                <option value="unified">优先电脑与手机同一款应用</option>
+                <option value="rules">偏好 Clash / 规则分流生态</option>
+              </select>
+            </div>
+          </form>
+        </div>
+
+        <div id="picker-results" aria-live="polite">
+          <!-- 静态默认首屏回退结果（JS 启动后会动态更新） -->
+          <div class="surface-card" style="margin-bottom: 20px;">
+            <h2>Windows + iPhone / iPad 默认组合参考</h2>
+            <p>共同适用：<strong>Hiddify</strong>、<strong>Karing</strong>、<strong>sing-box</strong>；分端主流组合：电脑用 <strong>Clash Verge Rev</strong> 或 <strong>v2rayN</strong>，苹果手机用 <strong>Shadowrocket</strong> 或 <strong>Stash</strong>。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="surface-card" style="margin-top: 28px;">
+        <h3>选完客户端后的下一步</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <a href="/compare/" class="btn btn-primary btn-sm">横向对比两款候选客户端</a>
+          <a href="/guides/dual-check/" class="btn btn-secondary btn-sm">多设备共用订阅检查清单</a>
+          <a href="/plans/" class="btn btn-soft btn-sm">对照月付/年付/一次性套餐费用</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ appsPayload }}>
+    (function () {
+      const desktopEl = document.getElementById('desktop-os');
+      const mobileEl = document.getElementById('mobile-os');
+      const prefEl = document.getElementById('pref-mode');
+      const outEl = document.getElementById('picker-results');
+      const tabDedicated = document.getElementById('tab-dedicated');
+      const tabGeneric = document.getElementById('tab-generic');
+      const panelDedicated = document.getElementById('panel-dedicated');
+      const panelGeneric = document.getElementById('panel-generic');
+
+      function switchMode(mode) {
+        const isDedicated = mode === 'dedicated';
+        tabDedicated.classList.toggle('btn-primary', isDedicated);
+        tabDedicated.classList.toggle('btn-secondary', !isDedicated);
+        tabDedicated.setAttribute('aria-selected', String(isDedicated));
+
+        tabGeneric.classList.toggle('btn-primary', !isDedicated);
+        tabGeneric.classList.toggle('btn-secondary', isDedicated);
+        tabGeneric.setAttribute('aria-selected', String(!isDedicated));
+
+        panelDedicated.style.display = isDedicated ? 'block' : 'none';
+        panelGeneric.style.display = isDedicated ? 'none' : 'block';
+      }
+
+      tabDedicated.addEventListener('click', () => switchMode('dedicated'));
+      tabGeneric.addEventListener('click', () => switchMode('generic'));
+
+      const OS_LABELS = {
+        windows: 'Windows',
+        macos: 'macOS',
+        linux: 'Linux',
+        ios: 'iPhone / iPad',
+        android: 'Android',
+        none: '未选择',
+      };
+
+      function filterByPref(list, pref) {
+        if (pref === 'free') return list.filter((a) => a.isFree);
+        if (pref === 'rules') return list.filter((a) => a.core.includes('Mihomo') || a.core.includes('Clash') || a.id === 'surge');
+        return list;
+      }
+
+      function renderCards(list, emptyMsg) {
+        if (!list.length) {
+          return `<p style="color:var(--text-muted);margin:0;">${emptyMsg}</p>`;
+        }
+        return `<div class="grid-2">${list.map((a) => `
+          <article class="surface-card" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong><a href="/apps/${a.id}/">${a.name}</a></strong>
+              <span class="badge">${a.isFree ? '免费开源' : '商业授权'}</span>
+            </div>
+            <div style="font-size:0.84rem;color:var(--text-muted);">内核：${a.core} · ${a.sourceLabel}</div>
+            <p style="font-size:0.9rem;margin:0;">${a.summary}</p>
+            <div style="font-size:0.82rem;color:var(--text-muted);"><strong>注意：</strong>${a.limitations[0] || '请核对官方发布页'}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;">
+              <a href="/apps/${a.id}/" class="btn btn-primary btn-sm">查看档案</a>
+              <a href="/compare/?a=${a.id}" class="btn btn-secondary btn-sm">加入对比</a>
+            </div>
+          </article>
+        `).join('')}</div>`;
+      }
+
+      function update() {
+        const d = desktopEl.value;
+        const m = mobileEl.value;
+        const p = prefEl.value;
+
+        if (d === 'none' && m === 'none') {
+          outEl.innerHTML = '<div class="surface-card"><p style="margin:0;">请至少选择一个电脑或手机系统。</p></div>';
+          return;
+        }
+
+        const base = filterByPref(appsPayload, p);
+        const both = d !== 'none' && m !== 'none'
+          ? base.filter((a) => a.platforms.includes(d) && a.platforms.includes(m))
+          : [];
+        const desktopOnly = d !== 'none' ? base.filter((a) => a.platforms.includes(d)) : [];
+        const mobileOnly = m !== 'none' ? base.filter((a) => a.platforms.includes(m)) : [];
+
+        let html = '';
+        if (d !== 'none' && m !== 'none') {
+          html += `
+            <div class="glass-card" style="margin-bottom:20px;">
+              <h2 style="margin-bottom:12px;">共同适用于 ${OS_LABELS[d]} + ${OS_LABELS[m]} 的客户端（${both.length} 款）</h2>
+              ${renderCards(both, '当前筛选条件下暂无同时覆盖两端的单一款应用，请直接参考下方分端推荐组合。')}
+            </div>
+          `;
+        }
+        if (p !== 'unified' || !both.length) {
+          if (d !== 'none') {
+            html += `
+              <div class="surface-card" style="margin-bottom:20px;">
+                <h2 style="margin-bottom:12px;">${OS_LABELS[d]} 电脑端候选（${desktopOnly.length} 款）</h2>
+                ${renderCards(desktopOnly, '无匹配项，请尝试放宽偏好条件。')}
+              </div>
+            `;
+          }
+          if (m !== 'none') {
+            html += `
+              <div class="surface-card">
+                <h2 style="margin-bottom:12px;">${OS_LABELS[m]} 移动端候选（${mobileOnly.length} 款）</h2>
+                ${renderCards(mobileOnly, '无匹配项（例如 iOS 端部分免费应用受地区商店限制，可切换“综合查看”查看 Shadowrocket / Stash）。')}
+              </div>
+            `;
+          }
+        }
+        outEl.innerHTML = html;
+      }
+
+      [desktopEl, mobileEl, prefEl].forEach((el) => el.addEventListener('change', update));
+      update();
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .mode-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .field-label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    margin-bottom: 8px;
+  }
+  .select-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-glass);
+    background: var(--bg-surface);
+    color: var(--text-heading);
+    font-size: 0.95rem;
+    font-family: inherit;
+  }
+</style>

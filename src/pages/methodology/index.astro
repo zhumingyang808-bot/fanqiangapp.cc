@@ -1,0 +1,34 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="应用与品牌资料核查方法｜翻墙应用指南编辑标准"
+  description="说明翻墙应用指南如何核对客户端官方仓库、商店开发者、套餐价格口径、优惠码状态及多设备兼容性证据。"
+>
+  <section class="section-tight">
+    <div class="container" style="max-width: 880px;">
+      <Breadcrumb items={[{ label: '核查方法' }]} />
+      <span class="eyebrow">编辑透明原则</span>
+      <h1>应用与品牌资料核查方法</h1>
+      <div class="article-prose">
+        <p>
+          为了保证读者在选型和配置过程中看到准确、可复现的参考资料，本站对客户端档案与服务商套餐实行分维度核查与统一数据源管理。
+        </p>
+        <h2>1. 客户端资料核查标准</h2>
+        <ul>
+          <li><strong>官方渠道优先：</strong>开源客户端以 GitHub 官方 Releases 为准，iOS 付费客户端以 Apple App Store 开发者主体与 App ID 为准。</li>
+          <li><strong>严格区分层级：</strong>将桌面/移动图形界面（如 Clash Verge Rev、FlClash）、底层核心（如 Mihomo、sing-box、Xray）与网络订阅服务分开记录，避免混淆。</li>
+          <li><strong>架构与限制如实标注：</strong>明确列出是否支持 Apple Silicon / Intel、Windows x64 / ARM64、Android arm64-v8a 以及是否需要额外授权费用。</li>
+        </ul>
+        <h2>2. 套餐价格与优惠码核对标准</h2>
+        <ul>
+          <li><strong>同口径计算：</strong>月付套餐按“月付金额 ÷ 月度流量”计算每 GB 参考成本；年付套餐同步呈现实际全年付款金额与折合月均价；一次性流量包仅在总流量明确时计算每 GB 成本。</li>
+          <li><strong>冲突字段保守处理：</strong>当原始资料中的计费周期或优惠码存在大小写或前后表述差异时，本站不会擅自猜测，而是暂停公开展示冲突优惠码或提示以结算页最终显示为准。</li>
+          <li><strong>链接安全原则：</strong>保留原始推广地址的完整路径与参数；如登记地址为 HTTP 明文协议，本站会暂缓激活外链跳转以保障访问安全。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

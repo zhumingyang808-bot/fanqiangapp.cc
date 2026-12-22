@@ -1,0 +1,467 @@
+---
+/**
+ * 蓝白水晶玻璃 3D 笔记本电脑 + 辅助手机主视觉示意组件（V2.3 专用客户端优先版）
+ * 严格使用真实 HTML/CSS/SVG 实现，展示真实功能模块，不伪造连接状态或测速数值。
+ */
+---
+
+<div class="hero-visual-stage" aria-label="电脑与手机专用客户端模块布局示意">
+  <div class="crystal-orb crystal-orb-1" aria-hidden="true"></div>
+  <div class="crystal-orb crystal-orb-2" aria-hidden="true"></div>
+
+  <!-- 立体笔记本电脑 -->
+  <div class="laptop-frame">
+    <div class="laptop-screen">
+      <div class="window-topbar">
+        <div class="window-dots" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <span class="window-title">专用客户端 · 电脑与手机指南</span>
+        <span class="window-pill">界面示意</span>
+      </div>
+
+      <div class="laptop-body">
+        <div class="laptop-sidebar">
+          <div class="side-item side-item-active">专用客户端</div>
+          <div class="side-item">设备选择</div>
+          <div class="side-item">版本获取</div>
+          <div class="side-item">使用指南</div>
+        </div>
+        <div class="laptop-main">
+          <div class="glass-widget">
+            <div class="widget-label">四端设备覆盖入口</div>
+            <div class="widget-chips">
+              <span>Windows</span>
+              <span>macOS</span>
+              <span>Android</span>
+              <span>iOS Nextin</span>
+            </div>
+          </div>
+          <div class="glass-row">
+            <div class="mini-metric">
+              <span class="mini-k">安全与权限</span>
+              <strong class="mini-v">隐私与权限</strong>
+            </div>
+            <div class="mini-metric">
+              <span class="mini-k">多端登录</span>
+              <strong class="mini-v">账户管理</strong>
+            </div>
+          </div>
+          <div class="glass-list-preview">
+            <div class="preview-line">
+              <span>官方渠道获取与版本核对</span>
+              <span class="preview-tag">渠道清晰</span>
+            </div>
+            <div class="preview-line">
+              <span>减少敏感配置跨工具转发</span>
+              <span class="preview-tag preview-tag-mint">隐私指引</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="laptop-base" aria-hidden="true">
+      <div class="laptop-notch"></div>
+    </div>
+  </div>
+
+  <!-- 辅助手机设备 -->
+  <div class="phone-frame">
+    <div class="phone-notch" aria-hidden="true"></div>
+    <div class="phone-screen">
+      <div class="phone-head">
+        <strong>手机端配套</strong>
+        <span class="phone-dot" aria-hidden="true"></span>
+      </div>
+      <div class="phone-app-row">
+        <span class="phone-icon">iOS</span>
+        <div>
+          <div class="phone-app-name">Nextin</div>
+          <div class="phone-app-sub">苹果配套客户端</div>
+        </div>
+      </div>
+      <div class="phone-app-row">
+        <span class="phone-icon phone-icon-mint">APK</span>
+        <div>
+          <div class="phone-app-name">安卓专用端</div>
+          <div class="phone-app-sub">官方渠道获取</div>
+        </div>
+      </div>
+      <div class="phone-app-row">
+        <span class="phone-icon phone-icon-deep">隐</span>
+        <div>
+          <div class="phone-app-name">隐私与权限</div>
+          <div class="phone-app-sub">来源核验清单</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="visual-caption">
+    注：右侧设备界面仅作功能模块布局示意，不代表实测速度或实时连接状态。
+  </p>
+</div>
+
+<style>
+  .hero-visual-stage {
+    position: relative;
+    padding: 18px 8px 8px;
+    max-width: min(620px, 100%);
+    margin-inline: auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .crystal-orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .crystal-orb-1 {
+    width: 260px;
+    height: 260px;
+    top: -28px;
+    right: -4px;
+    background: radial-gradient(circle, rgba(21, 69, 255, 0.22) 0%, rgba(21, 69, 255, 0) 70%);
+  }
+
+  .crystal-orb-2 {
+    width: 210px;
+    height: 210px;
+    bottom: 24px;
+    left: -4px;
+    background: radial-gradient(circle, rgba(89, 220, 194, 0.26) 0%, rgba(89, 220, 194, 0) 70%);
+  }
+
+  .laptop-frame {
+    position: relative;
+    z-index: 1;
+    width: 88%;
+    padding-bottom: 18px;
+  }
+
+  .laptop-screen {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.97), rgba(220, 235, 255, 0.9));
+    border: 2px solid rgba(255, 255, 255, 0.95);
+    border-radius: 22px 22px 10px 10px;
+    box-shadow: 0 22px 48px rgba(16, 54, 216, 0.16), 0 0 0 1px rgba(21, 69, 255, 0.14);
+    overflow: hidden;
+  }
+
+  .window-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 16px;
+    background: rgba(255, 255, 255, 0.78);
+    border-bottom: 1px solid rgba(21, 69, 255, 0.08);
+    font-size: 0.78rem;
+  }
+
+  .window-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .window-dots span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #CBD5E1;
+  }
+
+  .window-dots span:first-child { background: #60A5FA; }
+  .window-dots span:nth-child(2) { background: #59DCC2; }
+
+  .window-title {
+    font-weight: 700;
+    color: var(--text-heading);
+  }
+
+  .window-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--brand-deep);
+    background: var(--brand-crystal);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .laptop-body {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+    background: linear-gradient(135deg, rgba(238, 245, 255, 0.92), rgba(255, 255, 255, 0.8));
+  }
+
+  .laptop-sidebar {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+  }
+
+  .side-item {
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 7px 10px;
+    border-radius: 10px;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.75);
+  }
+
+  .side-item-active {
+    background: var(--brand-primary);
+    color: #FFFFFF;
+    box-shadow: 0 6px 14px rgba(21, 69, 255, 0.24);
+  }
+
+  .laptop-main {
+    display: grid;
+    gap: 10px;
+  }
+
+  .glass-widget {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(21, 69, 255, 0.12);
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+
+  .widget-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .widget-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .widget-chips span {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--brand-ice);
+    color: var(--brand-deep);
+  }
+
+  .glass-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .mini-metric {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(21, 69, 255, 0.1);
+    border-radius: 12px;
+    padding: 8px 10px;
+  }
+
+  .mini-k {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .mini-v {
+    font-size: 0.8rem;
+    color: var(--text-heading);
+  }
+
+  .glass-list-preview {
+    display: grid;
+    gap: 6px;
+  }
+
+  .preview-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-heading);
+    background: rgba(255, 255, 255, 0.88);
+    border-radius: 10px;
+    padding: 7px 10px;
+  }
+
+  .preview-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--brand-crystal);
+    color: var(--brand-deep);
+  }
+
+  .preview-tag-mint {
+    background: rgba(89, 220, 194, 0.25);
+    color: var(--accent-mint-deep);
+  }
+
+  .laptop-base {
+    height: 14px;
+    width: 100%;
+    margin-left: 0;
+    background: linear-gradient(180deg, #E2E8F0 0%, #CBD5E1 100%);
+    border-radius: 0 0 14px 14px;
+    display: flex;
+    justify-content: center;
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.14);
+  }
+
+  .laptop-notch {
+    width: 68px;
+    height: 5px;
+    background: #94A3B8;
+    border-radius: 0 0 6px 6px;
+  }
+
+  .phone-frame {
+    position: absolute;
+    right: 4px;
+    bottom: 42px;
+    z-index: 2;
+    width: 186px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 2px solid #FFFFFF;
+    border-radius: 26px;
+    padding: 10px;
+    box-shadow: 0 20px 40px rgba(16, 54, 216, 0.18), 0 0 0 1px rgba(21, 69, 255, 0.15);
+  }
+
+  .phone-notch {
+    width: 52px;
+    height: 5px;
+    border-radius: 999px;
+    background: #CBD5E1;
+    margin: 0 auto 8px;
+  }
+
+  .phone-screen {
+    display: grid;
+    gap: 7px;
+  }
+
+  .phone-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--text-heading);
+    padding: 0 2px;
+  }
+
+  .phone-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-mint);
+  }
+
+  .phone-app-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-surface-soft);
+    border-radius: 12px;
+    padding: 6px 8px;
+  }
+
+  .phone-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--brand-primary);
+    color: #FFFFFF;
+    font-size: 0.68rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .phone-icon-mint { background: #0F766E; }
+  .phone-icon-deep { background: #1036D8; }
+
+  .phone-app-name {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    line-height: 1.2;
+  }
+
+  .phone-app-sub {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+  }
+
+  .visual-caption {
+    position: static;
+    display: block;
+    margin: 26px 0 0;
+    padding-top: 8px;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+    text-align: center;
+    clear: both;
+  }
+
+  @media (max-width: 820px) {
+    .hero-visual-stage {
+      padding: 8px 0 16px;
+    }
+    .laptop-frame {
+      width: 100%;
+    }
+    .laptop-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .laptop-sidebar {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .phone-frame {
+      position: relative;
+      right: auto;
+      bottom: auto;
+      width: 100%;
+      margin-top: 14px;
+      border-radius: 20px;
+    }
+    .phone-screen {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .phone-head {
+      grid-column: 1 / -1;
+    }
+    .phone-app-row {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .phone-screen {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .phone-app-row {
+      flex-direction: row;
+      text-align: left;
+    }
+    .glass-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

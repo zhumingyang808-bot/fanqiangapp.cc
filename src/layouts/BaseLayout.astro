@@ -1,0 +1,111 @@
+---
+import '@styles/design-tokens.css';
+import '@styles/global.css';
+import '@styles/navigation.css';
+import '@styles/articles.css';
+import Header from '@components/Header.astro';
+import Footer from '@components/Footer.astro';
+import { SITE, canonicalUrl, isSiteIndexable } from '@data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  pagefindIgnore?: boolean;
+}
+
+const {
+  title,
+  description,
+  noindex = false,
+  ogType = 'website',
+  jsonLd,
+  pagefindIgnore = false,
+} = Astro.props;
+
+const canonical = canonicalUrl(Astro.url.pathname);
+const allowIndex = isSiteIndexable() && !noindex;
+const robotsContent = allowIndex ? 'index, follow' : 'noindex, follow';
+
+const baseSchemas: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${SITE.url}/#organization`,
+    name: SITE.name,
+    url: `${SITE.url}/`,
+    logo: `${SITE.url}/logo.svg`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${SITE.url}/#website`,
+    url: `${SITE.url}/`,
+    name: SITE.name,
+    inLanguage: 'zh-CN',
+    publisher: { '@id': `${SITE.url}/#organization` },
+  },
+];
+
+const extraSchemas = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
+const allSchemas = [...baseSchemas, ...extraSchemas];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robotsContent} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS`} href="/rss.xml" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${SITE.url}/og-cover.webp`} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${SITE.url}/og-cover.webp`} />
+
+    {allSchemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">跳至正文内容</a>
+    <Header />
+    <main id="main-content" data-pagefind-body={pagefindIgnore ? undefined : ''}>
+      <slot />
+    </main>
+    <Footer />
+
+    <script is:inline>
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-copy-code]');
+        if (!btn) return;
+        const code = btn.getAttribute('data-copy-code');
+        if (!code) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(() => {
+            const orig = btn.textContent;
+            btn.textContent = '已复制';
+            setTimeout(() => { btn.textContent = orig; }, 1800);
+          }).catch(() => {});
+        }
+      });
+    </script>
+  </body>
+</html>

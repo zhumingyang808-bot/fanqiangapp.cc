@@ -1,0 +1,24 @@
+---
+import { getEntry, render } from 'astro:content';
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+
+const entry = await getEntry('topics', 'beginner');
+if (!entry) throw new Error('Missing topic: beginner');
+const { Content, headings } = await render(entry);
+---
+
+<ArticleLayout
+  title={entry.data.title}
+  h1={entry.data.h1}
+  description={entry.data.description}
+  category={entry.data.category}
+  summaryAnswer={entry.data.summaryAnswer}
+  updatedAt={entry.data.updatedAt}
+  headings={headings}
+  sources={entry.data.sources}
+  relatedLinks={entry.data.relatedLinks}
+  faqs={entry.data.faqs}
+  breadcrumbs={[{ label: '教程中心', href: '/guides/' }, { label: '新手翻墙入门指南' }]}
+>
+  <Content />
+</ArticleLayout>

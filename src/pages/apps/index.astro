@@ -1,0 +1,80 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { CLIENT_APPS } from '@data/applications';
+---
+
+<BaseLayout
+  title="电脑与手机翻墙客户端档案大全｜12 款开源与商店应用资料"
+  description="完整收录 Clash Verge Rev、v2rayN、Hiddify、FlClash、Karing、Shadowrocket、Stash、Surge、v2rayNG、sing-box、NekoBox 与 Mihomo 核心的官方渠道、平台支持与备份说明。"
+>
+  <section class="section-tight">
+    <div class="container">
+      <Breadcrumb items={[{ label: '客户端中心' }]} />
+      <span class="eyebrow">共收录 {CLIENT_APPS.length} 款客户端与核心</span>
+      <h1>电脑与手机客户端档案库</h1>
+      <p style="max-width: 72ch; margin-bottom: 20px;">
+        严格区分图形客户端、命令行核心与网络订阅服务。每份档案均标注官方仓库或商店地址、适用架构、授权模式与换机备份方式。
+      </p>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px;" role="group" aria-label="按平台筛选客户端">
+        <button type="button" class="btn btn-primary btn-sm" data-filter="all">全部（{CLIENT_APPS.length}）</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-filter="windows">Windows</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-filter="macos">macOS</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-filter="linux">Linux</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-filter="ios">iPhone / iPad</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-filter="android">Android</button>
+      </div>
+
+      <div class="grid-3" id="apps-grid">
+        {CLIENT_APPS.map((app) => (
+          <article class="glass-card app-card" data-platforms={app.platforms.join(',')} style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span
+                style={`width:44px;height:44px;border-radius:12px;background:${app.accentColor};color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;`}
+                aria-hidden="true"
+              >
+                {app.monogram}
+              </span>
+              <div>
+                <h2 style="margin: 0; font-size: 1.18rem;">
+                  <a href={`/apps/${app.id}/`}>{app.name}</a>
+                </h2>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">{app.categoryLabel} · {app.core}</span>
+              </div>
+            </div>
+            <p style="margin: 0; font-size: 0.92rem; flex: 1;">{app.summary}</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+              {app.platforms.map((p) => (
+                <span class="badge badge-neutral">{p.toUpperCase()}</span>
+              ))}
+            </div>
+            <div style="font-size: 0.82rem; color: var(--text-muted);">
+              费用：{app.pricingModel.slice(0, 24)}
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <a href={`/apps/${app.id}/`} class="btn btn-primary btn-sm">查看档案</a>
+              <a href={`/compare/?a=${app.id}`} class="btn btn-secondary btn-sm">横向对比</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    document.querySelectorAll('[data-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-filter');
+        document.querySelectorAll('[data-filter]').forEach((b) => {
+          b.classList.toggle('btn-primary', b === btn);
+          b.classList.toggle('btn-secondary', b !== btn);
+        });
+        document.querySelectorAll('#apps-grid .app-card').forEach((card) => {
+          const plats = (card.getAttribute('data-platforms') || '').split(',');
+          card.style.display = val === 'all' || plats.includes(val) ? 'flex' : 'none';
+        });
+      });
+    });
+  </script>
+</BaseLayout>

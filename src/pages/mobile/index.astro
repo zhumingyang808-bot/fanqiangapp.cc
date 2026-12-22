@@ -1,0 +1,89 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { CLIENT_APPS, MOBILE_FEATURED_IDS } from '@data/applications';
+
+const mobileApps = MOBILE_FEATURED_IDS.map((id) => CLIENT_APPS.find((c) => c.id === id)!);
+---
+
+<BaseLayout
+  title="手机翻墙软件推荐与安卓苹果梯子选择｜iPhone / iPad 与 Android"
+  description="手机翻墙软件推荐与安卓苹果梯子选择指南：对比 iOS（Nextin 配套、Shadowrocket、Stash、Surge）与 Android（专用客户端、v2rayNG、FlClash、Hiddify）获取来源、费用与换机迁移。"
+>
+  <section class="section-tight">
+    <div class="container">
+      <Breadcrumb items={[{ label: '手机应用' }]} />
+      <span class="eyebrow">iPhone / iPad · Android 移动端</span>
+      <h1>手机翻墙软件推荐与安卓苹果梯子选择</h1>
+
+      <div class="answer-box">
+        <div class="answer-box-title">手机端选型核心差异</div>
+        <p style="margin: 0;">
+          <strong>iPhone / iPad</strong> 受限于 App Store 区域规则，主力工具（Shadowrocket、Stash、Surge）需通过外区 Apple 账户购买并核对正版开发者；<strong>Android</strong> 开源客户端免费，核心注意点是认准 GitHub 官方 Releases、匹配 <code>arm64-v8a</code> 架构并防止后台被系统省电策略清理。
+        </p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 36px;">
+        <a href="/ios/" class="glass-card" style="display: block; color: inherit;">
+          <span class="badge">iPhone / iPad</span>
+          <h2 style="margin: 10px 0 8px; font-size: 1.4rem;">苹果手机与 iPad 应用专题</h2>
+          <p style="margin: 0; font-size: 0.92rem;">Shadowrocket、Stash、Surge 授权区别、正版开发者核查与已购记录恢复指南。</p>
+        </a>
+        <a href="/android/" class="glass-card" style="display: block; color: inherit;">
+          <span class="badge badge-mint">Android</span>
+          <h2 style="margin: 10px 0 8px; font-size: 1.4rem;">安卓手机应用专题</h2>
+          <p style="margin: 0; font-size: 0.92rem;">v2rayNG、FlClash、Hiddify、NekoBox 官方 APK 渠道、架构选择与后台保活设置。</p>
+        </a>
+      </div>
+
+      <h2>手机端 8 款常见客户端一览</h2>
+      <div class="table-wrap" style="margin-bottom: 36px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>应用名称</th>
+              <th>适用系统</th>
+              <th>获取来源</th>
+              <th>价格模式</th>
+              <th>详情</th>
+            </tr>
+          </thead>
+          <tbody>
+            {mobileApps.map((app) => (
+              <tr>
+                <td><strong><a href={`/apps/${app.id}/`}>{app.name}</a></strong></td>
+                <td>{app.platforms.filter((p) => p === 'ios' || p === 'android').join(' / ').toUpperCase()}</td>
+                <td>{app.sourceLabel}</td>
+                <td>{app.pricingModel.slice(0, 26)}</td>
+                <td><a href={`/apps/${app.id}/`}>查看档案</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <div class="surface-card">
+          <h3>手机端热门对比与换机指南</h3>
+          <ul>
+            <li><a href="/compare/shadowrocket-vs-stash/">Shadowrocket 与 Stash 怎么选</a></li>
+            <li><a href="/compare/v2rayng-vs-flclash/">v2rayNG 与 FlClash 安卓端对比</a></li>
+            <li><a href="/compare/one-or-two/">电脑和手机该用同款软件还是分开选？</a></li>
+            <li><a href="/move/iphone-to-iphone/">iPhone 换机找不到已购应用怎么办</a></li>
+            <li><a href="/move/android-to-iphone/">安卓换苹果手机应用与订阅迁移</a></li>
+          </ul>
+        </div>
+        <div class="surface-card">
+          <h3>手机端高频排障</h3>
+          <ul>
+            <li><a href="/fix/app-store-missing/">App Store 搜不到应用原因与对策</a></li>
+            <li><a href="/fix/android-install-error/">安卓 APK 安装失败排查</a></li>
+            <li><a href="/fix/update-conflict/">应用更新签名冲突怎么处理</a></li>
+            <li><a href="/fix/background/">手机后台自动断开怎么设置保活</a></li>
+            <li><a href="/fix/battery/">手机代理应用耗电异常原因</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

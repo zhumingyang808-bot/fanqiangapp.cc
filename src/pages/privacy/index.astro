@@ -1,0 +1,30 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="隐私说明｜翻墙应用指南"
+  description="说明翻墙应用指南（fanqiangapp.cc）在本地交互工具、站内搜索与外部链接跳转中的隐私保护边界。"
+>
+  <section class="section-tight">
+    <div class="container" style="max-width: 880px;">
+      <Breadcrumb items={[{ label: '隐私说明' }]} />
+      <span class="eyebrow">本地优先 · 最小数据原则</span>
+      <h1>隐私说明</h1>
+      <div class="article-prose">
+        <p>
+          翻墙应用指南（fanqiangapp.cc）为纯静态文档与工具站点，不提供用户注册系统，也不要求读者提交任何订阅地址、账号密码、验证码或支付信息。
+        </p>
+        <h2>1. 站内工具数据仅保存在本地</h2>
+        <p>
+          本站提供的双设备客户端选择器、客户端对比、故障诊断助手及换机备份清单均在你的浏览器本地运行。其中换机备份清单的勾选状态仅存储在浏览器 <code>localStorage</code> 中，你可随时点击“清空勾选”或清除浏览器站点数据删除，不会向服务器上传任何内容。
+        </p>
+        <h2>2. 外部链接与第三方站点</h2>
+        <p>
+          本站包含指向 GitHub、Apple App Store 及第三方服务商的外部链接。商业推广链接均默认使用 <code>rel="sponsored nofollow noopener noreferrer"</code>，在新标签页打开并尽量避免向外部传递来源地址。离开本站后，第三方网站的隐私政策由其独立负责。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,155 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { CLIENT_APPS, DESKTOP_FEATURED_IDS } from '@data/applications';
+
+const desktopApps = DESKTOP_FEATURED_IDS.map((id) => CLIENT_APPS.find((c) => c.id === id)!);
+---
+
+<BaseLayout
+  title="电脑翻墙软件推荐与电脑梯子选购指南｜Windows、macOS、Linux"
+  description="电脑翻墙软件推荐与电脑梯子选购指南：按 Windows、macOS（Apple Silicon / Intel）与 Linux 分类整理专用客户端与主流开源软件，对比系统代理、TUN 与多端协同。"
+>
+  <section class="section-tight">
+    <div class="container">
+      <Breadcrumb items={[{ label: '电脑客户端' }]} />
+      <span class="eyebrow">电脑端第一优先 · 桌面专题</span>
+      <h1>电脑翻墙软件推荐与电脑梯子选购指南</h1>
+
+      <div class="answer-box">
+        <div class="answer-box-title">一句话选型原则</div>
+        <p style="margin: 0;">
+          电脑端选客户端重点看三件事：<strong>操作系统与芯片架构是否匹配</strong>、<strong>是否需要 TUN 虚拟网卡接管桌面软件/终端流量</strong>，以及<strong>重装系统时配置能否方便导出</strong>。Windows 与 Mac 通用首选 Clash Verge Rev、v2rayN 或 FlClash；想与手机界面完全统一可看 Hiddify 与 Karing。
+        </p>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 36px;">
+        <a href="/windows/" class="glass-card" style="display: block; color: inherit;">
+          <span class="badge">Windows 10 / 11</span>
+          <h2 style="margin: 10px 0 8px; font-size: 1.35rem;">Windows 客户端专题</h2>
+          <p style="margin: 0; font-size: 0.92rem;">区分 x64 与 ARM64 安装包、便携版与安装版，重点对比 Clash Verge Rev 与 v2rayN。</p>
+        </a>
+        <a href="/macos/" class="glass-card" style="display: block; color: inherit;">
+          <span class="badge badge-mint">Apple Silicon / Intel</span>
+          <h2 style="margin: 10px 0 8px; font-size: 1.35rem;">macOS 苹果电脑专题</h2>
+          <p style="margin: 0; font-size: 0.92rem;">核对 M 系列与 Intel 芯片安装包差异，理清免费开源与 Stash / Surge 付费授权边界。</p>
+        </a>
+        <a href="/linux/" class="glass-card" style="display: block; color: inherit;">
+          <span class="badge badge-neutral">Ubuntu / Fedora / Arch</span>
+          <h2 style="margin: 10px 0 8px; font-size: 1.35rem;">Linux 客户端与核心</h2>
+          <p style="margin: 0; font-size: 0.92rem;">说明 .deb / .rpm / AppImage 打包差异及 Mihomo / sing-box 命令行核心配置要点。</p>
+        </a>
+      </div>
+
+      <h2>桌面端主力客户端速览</h2>
+      <div class="table-wrap" style="margin-bottom: 36px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>客户端</th>
+              <th>底层内核</th>
+              <th>支持桌面平台</th>
+              <th>授权与费用</th>
+              <th>备份能力</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {desktopApps.map((app) => (
+              <tr>
+                <td><strong><a href={`/apps/${app.id}/`}>{app.name}</a></strong></td>
+                <td>{app.core}</td>
+                <td>{app.platforms.filter((p) => ['windows', 'macos', 'linux'].includes(p)).join(' / ')}</td>
+                <td>{app.pricingModel}</td>
+                <td>{app.backupSupport.slice(0, 26)}…</td>
+                <td><a href={`/apps/${app.id}/`}>档案</a> · <a href={`/compare/?a=${app.id}`}>对比</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 40px;">
+        <div class="surface-card">
+          <h3>电脑端必读安装与迁移指南</h3>
+          <ul>
+            <li><a href="/guides/windows-packages/">Windows 安装包架构怎么选（x64 / ARM64 / 便携版）</a></li>
+            <li><a href="/guides/mac-build/">Mac 芯片与安装包区别（arm64 vs x64）</a></li>
+            <li><a href="/guides/linux-build/">Linux 发行版与软件包格式指南</a></li>
+            <li><a href="/move/new-pc/">更换 Windows 电脑与重装系统迁移清单</a></li>
+            <li><a href="/move/new-mac/">Intel Mac 迁移至 Apple 芯片注意事项</a></li>
+          </ul>
+        </div>
+        <div class="surface-card">
+          <h3>电脑端高频故障入口</h3>
+          <ul>
+            <li><a href="/fix/phone-only/">手机正常但电脑无法联网排查</a></li>
+            <li><a href="/fix/browser-only/">浏览器正常但软件/终端无法联网</a></li>
+            <li><a href="/fix/after-exit/">客户端退出后电脑整体断网如何恢复</a></li>
+            <li><a href="/fix/desktop-update/">电脑客户端升级后启动失败处理</a></li>
+            <li><a href="/knowledge/system-scope/">系统代理与 TUN 分别影响哪些应用？</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <section class="article-prose" style="margin-top: 12px;">
+        <h2>为什么电脑端应作为第一优先选型入口</h2>
+        <p>
+          在多设备日常使用场景中，绝大多数高频且复杂的网络需求都集中在电脑端。手机端通常只涉及浏览器与少量移动应用，网络流量大多由系统统一托管给单一代理隧道；而桌面环境同时运行着浏览器、代码编辑器、命令行终端、包管理器、容器引擎、桌面即时通讯工具以及本地大模型调用脚本，这些程序对系统代理的遵循程度各不相同。如果先在手机端随意挑选一个封闭或规则格式小众的客户端，往往会导致后续扩展到 Windows、macOS 或 Linux 时出现订阅不兼容、规则无法复用、排障工具缺失等问题。
+        </p>
+        <p>
+          从工程维护效率来看，电脑端拥有完整的连接日志面板、实时路由命中查看器、本地配置文件编辑能力以及命令行连通性检测工具。先在桌面端确定一套长期稳定的代理核心与规则体系，验证好订阅拉取、国内直连分流、DNS 解析与节点切换策略，再将经过验证的订阅链接和分流习惯同步到 iPhone 或 Android 手机，能大幅降低重复折腾的成本。更重要的是，桌面端客户端大多支持配置文件导出、覆写脚本和整目录备份，哪怕重装系统或更换主力机，也可以在几分钟内恢复原有的工作网络环境。
+        </p>
+
+        <h2>GUI 客户端与底层代理核心的分工关系</h2>
+        <p>
+          很多新手在挑选电脑软件时，容易把“图形界面客户端”和“底层代理核心”混为一谈，误以为换一个界面就能彻底改变协议支持或传输表现。实际上，现代桌面代理软件普遍采用“前端外壳（GUI）+ 底层内核（Core）”的双层架构，二者职责边界非常清晰：
+        </p>
+        <ul>
+          <li><strong>图形界面客户端（GUI 外壳）</strong>：如 Clash Verge Rev、v2rayN、FlClash、Hiddify、Karing 等，主要负责系统托盘管理、一键开关系统代理与 TUN 虚拟网卡、定时更新订阅链接、可视化节点延迟检测、规则覆写管理以及连接日志展示。它决定的是你的操作体验、内存占用、开机自启稳定性与跨平台界面一致性。</li>
+          <li><strong>底层代理核心（Core 内核）</strong>：目前主流桌面内核集中在 <strong>Mihomo（原 Clash Meta）</strong>、<strong>Xray-core</strong> 与 <strong>sing-box</strong> 三大体系。内核负责真正的网络协议编解码（如 Shadowsocks、VMess、VLESS、Trojan、Hysteria2、TUIC 等）、域名与 IP 路由分流匹配、Fake-IP 或 Redir-Host DNS 调度以及三层 TUN 数据包转发。</li>
+        </ul>
+        <p>
+          理解这套分工之后，选型就会清晰得多。例如 Clash Verge Rev 与 FlClash 虽然界面框架不同，但默认都围绕 Mihomo 核心构建，因此对 Clash YAML 配置和分流规则集的兼容性高度一致；v2rayN 则偏向“多核调度台”，可以在同一界面内按需切换 Xray-core、sing-box 或 Mihomo，适合需要同时兼容多种协议格式或习惯细粒度自定义路由的桌面用户；而 Hiddify 与 Karing 依托 sing-box 内核，主打多平台统一配置体验，减少在不同设备之间来回转换订阅格式的麻烦。当某一条节点协议无法连接时，首先要排查的往往不是界面版本，而是底层内核是否支持该协议以及配置字段是否规范。
+        </p>
+
+        <h2>应用授权、订阅服务与配置文件的三层边界</h2>
+        <p>
+          桌面端与移动端新人最常踩的认知误区，是把“代理客户端软件”、“网络订阅服务”和“本地配置文件”当成同一件事。这三者在费用归属、账号体系和故障排查上完全独立，必须分开管理：
+        </p>
+        <ul>
+          <li><strong>客户端应用授权</strong>：客户端本质上是本地网络路由工具，不包含任何远程服务器节点。Windows 与 Linux 端的主流客户端几乎全部免费开源；macOS 与 iOS 端除了免费开源方案外，还存在 Stash、Surge、Shadowrocket 等商业买断或分层授权软件。支付软件费用只代表你获得了该工具的使用权，并不包含流量或线路服务。</li>
+          <li><strong>订阅服务（远程节点与流量）</strong>：由你自行选择的网络服务商提供，通常以一条包含身份令牌的 HTTPS 订阅地址交付。套餐周期、月度流量配额、节点地区分布、协议类型以及同时在线设备限制，全部由服务商后台控制。即使你从 Windows 换到 macOS，或从 Clash Verge Rev 换到 v2rayN，只要导入同一条兼容格式的订阅地址，就可以继续使用原有套餐，无需重复购买。</li>
+          <li><strong>配置文件与分流规则</strong>：配置文件决定了“哪些域名直连、哪些流量走代理、哪些广告或局域网地址直接放行”。订阅链接拉取下来的是基础节点列表与默认规则，而你在客户端本地添加的覆写规则（例如指定公司内网直连、指定特定开发工具走指定地区节点）只保存在本机配置目录中。卸载软件或重装系统前，真正需要备份的正是这些订阅链接与本地自定义规则，而不是软件安装包本身。</li>
+        </ul>
+
+        <h2>多设备订阅共享与流量账单统计差异</h2>
+        <p>
+          绝大多数个人用户会在 1 台主力电脑（Windows 或 Mac）搭配 1 到 2 台移动设备上共用同一套订阅服务。在多设备并行使用时，最容易引起困惑的两个问题是“连接受限”和“客户端显示流量与后台账单不一致”。
+        </p>
+        <p>
+          首先是设备数与在线 IP 策略。不同服务商对多设备的限制方式并不相同：部分按套餐流量计费且不限客户端数量，只要在合理个人使用范围内即可在电脑、手机和平板同时开启；也有部分服务会限制同时在线的客户端数或同一时刻接入的出口 IP 数量。如果你的电脑和手机连在同一个家庭路由器 Wi-Fi 下，对外呈现同一出口 IP，通常不会触发异常；但若同时在公司电脑、家用台式机与外出手机蜂窝网络下并发大流量下载，或将订阅链接分享给他人，就可能触发风控限速甚至重置订阅令牌。
+        </p>
+        <p>
+          其次是流量账单统计差异的真实成因。很多用户发现桌面客户端面板里显示的“今日已用流量”远低于服务商后台扣除的额度，通常并非统计错误，而是由以下几类技术机制共同导致：
+        </p>
+        <ul>
+          <li><strong>节点倍率机制</strong>：专线或低延迟高成本线路常带有 1.5x、2x 甚至更高倍率标识，本地客户端只记录实际经过网卡的物理字节数，而服务商后台会按节点倍率折算扣费。</li>
+          <li><strong>后台静默同步与系统更新</strong>：电脑端开启 TUN 全局或规则分流后，云盘同步、Steam/游戏平台更新、系统镜像拉取、Docker 镜像下载、IDE 扩展自动更新都可能在后台悄悄走代理通道，短时间内消耗数 GB 流量。</li>
+          <li><strong>双向流量合并计费与测速开销</strong>：远程节点通常同时统计上行与下行字节数，若你在桌面端频繁进行高清视频上传、网盘备份或开启高频自动延迟测试与测速脚本，都会推高真实账单。</li>
+        </ul>
+
+        <h2>交叉定位：电脑正常手机异常 vs 手机正常电脑异常</h2>
+        <p>
+          当你手里同时有电脑和手机且共用同一订阅时，千万不要盲目重装软件或反复刷新订阅，最省时的做法是利用双设备做“交叉对照”，在两分钟内锁定故障究竟出在远程线路还是本地系统环境。
+        </p>
+        <p>
+          <strong>情形一：电脑正常，但手机无法联网或频繁断流。</strong>这说明服务商节点与订阅本身大概率可用，排查重心应立刻转向手机端：首先核对手机系统时间是否开启自动校准（许多加密协议对本地时钟误差极为敏感，偏差超过一两分钟就会握手失败）；其次检查手机是否误选了已失效的单个节点或开启了不匹配的分流规则；再次确认手机当前 Wi-Fi 与蜂窝网络之间切换时是否触发了系统后台内存回收（iOS 规则集过大导致扩展进程被杀，或安卓国产系统省电策略冻结后台隧道）；最后检查手机是否同时开启了其他 VPN、私人 DNS 或校园网/企业网认证拦截。
+        </p>
+        <p>
+          <strong>情形二：手机正常，但电脑无法联网或部分软件不通。</strong>这说明远程服务完全正常，问题一定出在电脑本地网络栈或客户端接管方式上。建议按由浅入深的顺序逐项排除：第一，检查桌面客户端是否真正打开了“系统代理”或“TUN 模式”开关，并核对本地监听端口是否与其他代理工具、抓包软件或加速器冲突；第二，测试浏览器能否打开目标网页而终端/桌面软件失败——如果是浏览器正常、软件异常，属于典型的“非系统代理应用未被接管”，需要改用 TUN 虚拟网卡或为终端显式配置代理环境变量；第三，检查浏览器是否安装了 SwitchyOmega 等代理扩展并覆盖了系统代理设置；第四，检查 Windows Defender 防火墙、第三方安全软件或 macOS 网络扩展授权是否在系统更新后拦截了代理内核；第五，若刚刚强行关闭过客户端导致整机彻底断网，先进入系统网络设置关闭残留的本地代理服务器开关，再重新启动客户端恢复接管。
+        </p>
+      </section>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,42 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import KuailiClients from '@components/KuailiClients.astro';
+import { getCollection } from 'astro:content';
+
+const entries = await getCollection('dedicated');
+---
+
+<BaseLayout
+  title="专用客户端推荐与四端使用指南｜Windows、Mac、安卓与苹果 Nextin"
+  description="整理电脑与手机端自研专用客户端使用方案，涵盖 Windows、macOS、Android 自研客户端与苹果 Nextin 配套应用安装指南、隐私保护与常见问题。"
+>
+  <section class="section-tight" style="padding-bottom: 0;">
+    <div class="container">
+      <Breadcrumb items={[{ label: '专用客户端' }]} />
+      <span class="eyebrow">自研专用客户端专题中心</span>
+      <h1>专用客户端推荐与多设备使用指南</h1>
+      <p style="max-width: 72ch; margin-bottom: 12px;">
+        针对希望减少手动配置、直接按设备选择合适应用的电脑与手机用户，系统梳理 Windows、macOS、Android 自研专用客户端与苹果 iOS 配套应用 Nextin 的获取来源、安装步骤与隐私保护要点。
+      </p>
+    </div>
+  </section>
+
+  <KuailiClients />
+
+  <section class="section-tight">
+    <div class="container">
+      <h2>全部专用客户端专题与指南（共 {entries.length} 篇）</h2>
+      <div class="grid-3">
+        {entries.map((entry) => (
+          <a href={`/dedicated-clients/${entry.id}/`} class="glass-card" style="display: flex; flex-direction: column; gap: 10px; color: inherit;">
+            <span class="badge">{entry.data.category}</span>
+            <h3 style="margin: 0; font-size: 1.14rem;">{entry.data.h1}</h3>
+            <p style="margin: 0; font-size: 0.9rem; flex: 1;">{entry.data.summaryAnswer}</p>
+            <span style="font-weight: 700; color: var(--brand-primary); font-size: 0.88rem;">阅读指南 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

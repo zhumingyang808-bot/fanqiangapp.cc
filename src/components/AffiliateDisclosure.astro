@@ -1,0 +1,18 @@
+---
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<aside class="disclosure-bar" aria-label="商业推广披露">
+  {compact ? (
+    <span>
+      <strong>推广说明：</strong>本站部分服务入口包含推广链接，通过相关链接注册或购买，本站可能获得相应佣金；页面排序为编辑推荐顺序，实际价格与优惠以结算页为准。
+    </span>
+  ) : (
+    <span>
+      <strong>推广与排序说明：</strong>本站部分服务入口包含推广链接。通过相关链接注册或购买，本站可能获得相应佣金。榜单展示顺序为本站编辑推荐顺序，请结合设备需求、流量周期与结算页面最终金额自主选择。查看详情：<a href="/disclosure/">商业合作与推荐说明</a>。
+    </span>
+  )}
+</aside>

@@ -1,0 +1,188 @@
+---
+import { PRIMARY_NAV, SITE } from '@data/site';
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/" class="brand-logo" aria-label={`${SITE.name} 首页`}>
+      <img src="/logo.svg" alt="翻墙应用指南 Logo" width="36" height="36" />
+      <span>{SITE.name}</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="主导航">
+      {PRIMARY_NAV.map((item) => {
+        const isCurrent =
+          currentPath === item.href ||
+          (item.href !== '/' && currentPath.startsWith(item.href));
+        return (
+          <div class="nav-item" data-nav-item>
+            <a
+              href={item.href}
+              class="nav-link"
+              aria-current={isCurrent ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+            {item.children && (
+              <>
+                <button
+                  type="button"
+                  class="nav-chevron-btn"
+                  aria-label={`展开${item.label}子菜单`}
+                  aria-expanded="false"
+                  data-dropdown-toggle
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
+                <div class="nav-dropdown" role="menu">
+                  {item.children.map((child) => (
+                    <a href={child.href} class="dropdown-link" role="menuitem">
+                      <span class="dropdown-title">{child.label}</span>
+                      <span class="dropdown-desc">{child.desc}</span>
+                    </a>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        );
+      })}
+    </nav>
+
+    <div class="header-actions">
+      <a href="/search/" class="search-trigger" aria-label="站内搜索">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+        <span>搜索</span>
+      </a>
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        aria-label="打开导航菜单"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        data-mobile-open
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-drawer-backdrop" data-mobile-backdrop data-open="false" aria-hidden="true"></div>
+<aside
+  id="mobile-nav-drawer"
+  class="mobile-drawer"
+  data-mobile-drawer
+  data-open="false"
+  aria-label="移动端导航"
+  aria-hidden="true"
+>
+  <div class="drawer-header">
+    <span class="brand-logo">
+      <img src="/logo.svg" alt="" width="30" height="30" />
+      <span>{SITE.name}</span>
+    </span>
+    <button type="button" class="drawer-close" aria-label="关闭导航菜单" data-mobile-close>
+      ×
+    </button>
+  </div>
+
+  <nav aria-label="移动端主菜单">
+    {PRIMARY_NAV.map((item) => (
+      <div class="drawer-group">
+        <a href={item.href} class="drawer-link">{item.label}</a>
+        {item.children && (
+          <div class="drawer-sublinks">
+            {item.children.map((child) => (
+              <a href={child.href} class="drawer-sublink">{child.label}</a>
+            ))}
+          </div>
+        )}
+      </div>
+    ))}
+    <div class="drawer-group">
+      <a href="/picker/" class="drawer-link">双设备应用选择器</a>
+      <a href="/fix/" class="drawer-link">多设备故障排查</a>
+      <a href="/move/" class="drawer-link">换机与备份清单</a>
+      <a href="/guides/" class="drawer-link">安装与更新教程</a>
+      <a href="/brands/" class="drawer-link">30家机场品牌库</a>
+    </div>
+  </nav>
+</aside>
+
+<script is:inline>
+  (function () {
+    const openBtn = document.querySelector('[data-mobile-open]');
+    const closeBtn = document.querySelector('[data-mobile-close]');
+    const drawer = document.querySelector('[data-mobile-drawer]');
+    const backdrop = document.querySelector('[data-mobile-backdrop]');
+    let lastFocus = null;
+
+    function setDrawer(open) {
+      if (!drawer || !backdrop || !openBtn) return;
+      drawer.setAttribute('data-open', String(open));
+      drawer.setAttribute('aria-hidden', String(!open));
+      backdrop.setAttribute('data-open', String(open));
+      openBtn.setAttribute('aria-expanded', String(open));
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (open) {
+        lastFocus = document.activeElement;
+        closeBtn && closeBtn.focus();
+      } else if (lastFocus && typeof lastFocus.focus === 'function') {
+        lastFocus.focus();
+      }
+    }
+
+    openBtn && openBtn.addEventListener('click', () => setDrawer(true));
+    closeBtn && closeBtn.addEventListener('click', () => setDrawer(false));
+    backdrop && backdrop.addEventListener('click', () => setDrawer(false));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (drawer && drawer.getAttribute('data-open') === 'true') {
+          setDrawer(false);
+        }
+        document.querySelectorAll('[data-nav-item][data-open="true"]').forEach((el) => {
+          el.setAttribute('data-open', 'false');
+          const btn = el.querySelector('[data-dropdown-toggle]');
+          btn && btn.setAttribute('aria-expanded', 'false');
+        });
+      }
+    });
+
+    document.querySelectorAll('[data-dropdown-toggle]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const item = btn.closest('[data-nav-item]');
+        if (!item) return;
+        const isOpen = item.getAttribute('data-open') === 'true';
+        document.querySelectorAll('[data-nav-item]').forEach((el) => {
+          el.setAttribute('data-open', 'false');
+          const b = el.querySelector('[data-dropdown-toggle]');
+          b && b.setAttribute('aria-expanded', 'false');
+        });
+        item.setAttribute('data-open', String(!isOpen));
+        btn.setAttribute('aria-expanded', String(!isOpen));
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-nav-item]')) {
+        document.querySelectorAll('[data-nav-item]').forEach((el) => {
+          el.setAttribute('data-open', 'false');
+          const b = el.querySelector('[data-dropdown-toggle]');
+          b && b.setAttribute('aria-expanded', 'false');
+        });
+      }
+    });
+  })();
+</script>

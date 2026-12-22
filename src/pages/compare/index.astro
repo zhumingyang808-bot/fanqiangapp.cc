@@ -1,0 +1,219 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { CLIENT_APPS } from '@data/applications';
+
+const compareData = CLIENT_APPS.map((a) => ({
+  id: a.id,
+  name: a.name,
+  categoryLabel: a.categoryLabel,
+  platforms: a.platforms.map((p) => p.toUpperCase()).join(' / '),
+  architectures: a.architectures.join('；'),
+  core: a.core,
+  supportedFormats: a.supportedFormats.join('、'),
+  pricingModel: a.pricingModel,
+  license: a.license,
+  sourceLabel: a.sourceLabel,
+  minimumOS: a.minimumOS,
+  maintenanceStatus: a.maintenanceStatus,
+  backupSupport: a.backupSupport,
+  limitations: a.limitations.join('；'),
+}));
+
+const deepComparisons = [
+  { href: '/compare/windows-clients/', title: 'Clash Verge Rev vs v2rayN', desc: 'Windows 桌面双主力：规则分流界面与绿色多核工具深度对比' },
+  { href: '/compare/mac-client-choice/', title: 'Mac 客户端选择与对比', desc: 'Apple Silicon 与 Intel 机型下免费开源与商业应用对照' },
+  { href: '/compare/shadowrocket-vs-stash/', title: 'Shadowrocket vs Stash', desc: 'iPhone 买断工具对照：通用协议便捷性与 Clash 规则生态' },
+  { href: '/compare/surge-vs-shadowrocket/', title: 'Surge vs Shadowrocket', desc: '高阶网络调试套件与日常实用买断 App 的费用边界' },
+  { href: '/compare/v2rayng-vs-flclash/', title: 'v2rayNG vs FlClash', desc: 'Android 双强对比：Xray 轻量省电与 Mihomo 跨端同步' },
+  { href: '/compare/hiddify-vs-sing-box/', title: 'Hiddify vs sing-box', desc: '开箱即用全平台图形端与原生核心配置自由度差异' },
+  { href: '/compare/one-or-two/', title: '电脑和手机用同款还是不同应用？', desc: '统一学习成本 vs 分端原生体验的决策清单' },
+];
+---
+
+<BaseLayout
+  title="客户端横向比较工具｜电脑与手机翻墙软件参数对照中心"
+  description="任选两款翻墙客户端（如 Clash Verge Rev、v2rayN、Shadowrocket、Stash、FlClash、Hiddify）进行横向参数比较，涵盖平台、内核、费用、备份与已知限制。"
+>
+  <section class="section-tight">
+    <div class="container" style="max-width: 1120px;">
+      <Breadcrumb items={[{ label: '应用对比' }]} />
+      <span class="eyebrow">原创交互工具 02 · 参数基于统一档案库</span>
+      <h1>客户端横向比较中心</h1>
+      <p style="max-width: 72ch; margin-bottom: 24px;">
+        选择任意两款客户端，逐项对照操作系统、芯片架构、底层内核、费用授权、备份能力和已知限制。所有动态组合共享本页规范地址，不制造重复索引页。
+      </p>
+
+      <div class="surface-card" style="margin-bottom: 28px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
+          <div>
+            <span class="badge badge-mint" style="margin-bottom: 6px;">选型前置对照</span>
+            <h2 style="margin: 0; font-size: 1.25rem;">专用客户端 vs 通用客户端</h2>
+          </div>
+          <a href="/dedicated-clients/comparison/" class="btn btn-primary btn-sm">查看完整决策对比 →</a>
+        </div>
+        <div class="grid-2">
+          <div style="padding: 14px; border-radius: 14px; background: var(--bg-surface); border: 1px solid var(--border-subtle);">
+            <strong style="display: block; margin-bottom: 6px; color: var(--text-heading);">服务商专用客户端（如快狸四端方案）</strong>
+            <ul style="margin: 0; padding-left: 1.2em; font-size: 0.9rem; color: var(--text-muted);">
+              <li>Windows / macOS / Android 自研端登录即用，iOS 配套 Nextin，省去手动导入订阅与规则调试。</li>
+              <li>更适合重视快速上手、多设备一致体验的日常用户。</li>
+              <li>获取与更新需严格通过品牌官方后台或说明渠道，避免第三方下载站。</li>
+            </ul>
+          </div>
+          <div style="padding: 14px; border-radius: 14px; background: var(--bg-surface); border: 1px solid var(--border-subtle);">
+            <strong style="display: block; margin-bottom: 6px; color: var(--text-heading);">通用开源 / 商业客户端（下方可两两对照）</strong>
+            <ul style="margin: 0; padding-left: 1.2em; font-size: 0.9rem; color: var(--text-muted);">
+              <li>适合熟悉 Mihomo / Xray / sing-box 规则分流、脚本覆写或多订阅切换的进阶用户。</li>
+              <li>需自行核对服务商是否提供对应订阅格式，以及 iOS 外区 App Store 买断成本。</li>
+              <li>可通过下方交互对比器逐项核对 12 款通用客户端参数。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card" style="margin-bottom: 24px;">
+        <div class="compare-controls">
+          <div>
+            <label for="compare-a" class="field-label">客户端 A</label>
+            <select id="compare-a" class="select-input">
+              {CLIENT_APPS.map((a) => (
+                <option value={a.id} selected={a.id === 'clash-verge-rev'}>{a.name}（{a.categoryLabel}）</option>
+              ))}
+            </select>
+          </div>
+
+          <button type="button" id="swap-btn" class="btn btn-soft btn-sm" style="align-self: end;">
+            ⇄ 互换
+          </button>
+
+          <div>
+            <label for="compare-b" class="field-label">客户端 B</label>
+            <select id="compare-b" class="select-input">
+              {CLIENT_APPS.map((a) => (
+                <option value={a.id} selected={a.id === 'v2rayn'}>{a.name}（{a.categoryLabel}）</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <p class="table-scroll-hint">提示：小屏可左右滑动查看完整对比项。</p>
+      <div class="table-wrap" style="margin-bottom: 36px;">
+        <table class="data-table" id="compare-table">
+          <thead>
+            <tr>
+              <th style="width: 18%;">对比维度</th>
+              <th id="th-a" style="width: 41%;">Clash Verge Rev</th>
+              <th id="th-b" style="width: 41%;">v2rayN</th>
+            </tr>
+          </thead>
+          <tbody id="compare-tbody">
+            <tr><th>软件定位</th><td>桌面图形客户端</td><td>桌面图形客户端</td></tr>
+            <tr><th>支持平台</th><td>WINDOWS / MACOS / LINUX</td><td>WINDOWS / MACOS / LINUX</td></tr>
+            <tr><th>底层内核</th><td>Mihomo (Clash Meta)</td><td>Xray-core / sing-box / Mihomo（多核切换）</td></tr>
+            <tr><th>费用与授权</th><td>免费开源（GPL-3.0）</td><td>免费开源（GPL-3.0）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>深度专题对比文章</h2>
+      <div class="grid-3">
+        {deepComparisons.map((item) => (
+          <a href={item.href} class="surface-card" style="display: block; color: inherit;">
+            <h3 style="margin-bottom: 6px; font-size: 1.08rem;">{item.title}</h3>
+            <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);">{item.desc}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ compareData }}>
+    (function () {
+      const selA = document.getElementById('compare-a');
+      const selB = document.getElementById('compare-b');
+      const swapBtn = document.getElementById('swap-btn');
+      const thA = document.getElementById('th-a');
+      const thB = document.getElementById('th-b');
+      const tbody = document.getElementById('compare-tbody');
+
+      const map = Object.fromEntries(compareData.map((item) => [item.id, item]));
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('a') && map[params.get('a')]) selA.value = params.get('a');
+      if (params.get('b') && map[params.get('b')]) selB.value = params.get('b');
+      if (selA.value === selB.value) {
+        const alt = compareData.find((c) => c.id !== selA.value);
+        if (alt) selB.value = alt.id;
+      }
+
+      const rows = [
+        ['软件分类', 'categoryLabel'],
+        ['支持平台', 'platforms'],
+        ['架构与形态', 'architectures'],
+        ['底层核心', 'core'],
+        ['兼容格式', 'supportedFormats'],
+        ['费用模式', 'pricingModel'],
+        ['开源/许可', 'license'],
+        ['官方获取渠道', 'sourceLabel'],
+        ['系统要求', 'minimumOS'],
+        ['维护状态', 'maintenanceStatus'],
+        ['备份与迁移', 'backupSupport'],
+        ['已知限制', 'limitations'],
+      ];
+
+      function render() {
+        const a = map[selA.value];
+        const b = map[selB.value];
+        if (!a || !b) return;
+        thA.innerHTML = `<a href="/apps/${a.id}/">${a.name}</a>`;
+        thB.innerHTML = `<a href="/apps/${b.id}/">${b.name}</a>`;
+        tbody.innerHTML = rows
+          .map(([label, key]) => `<tr><th>${label}</th><td>${a[key]}</td><td>${b[key]}</td></tr>`)
+          .join('');
+      }
+
+      selA.addEventListener('change', render);
+      selB.addEventListener('change', render);
+      swapBtn.addEventListener('click', () => {
+        const tmp = selA.value;
+        selA.value = selB.value;
+        selB.value = tmp;
+        render();
+      });
+      render();
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .compare-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 14px;
+    align-items: end;
+  }
+  @media (max-width: 720px) {
+    .compare-controls {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .field-label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    margin-bottom: 8px;
+  }
+  .select-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-glass);
+    background: var(--bg-surface);
+    color: var(--text-heading);
+    font-size: 0.95rem;
+    font-family: inherit;
+  }
+</style>

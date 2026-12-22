@@ -1,0 +1,595 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import AffiliateDisclosure from '@components/AffiliateDisclosure.astro';
+import AffiliateLink from '@components/AffiliateLink.astro';
+import CouponBadge from '@components/CouponBadge.astro';
+import { BRANDS, type BrandRecord } from '@data/brands';
+import { PLANS, getPlansByBrand, type PlanRecord } from '@data/plans';
+import { KUAILI_DEEP_REVIEW } from '@data/kuaili-deep';
+import { calcMonthlyPerGB, calcAnnualMonthlyAvg, calcOnetimePerGB, formatCNY } from '@lib/pricing';
+import { SITE } from '@data/site';
+
+export function getStaticPaths() {
+  return BRANDS.map((brand) => ({
+    params: { id: brand.id },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: BrandRecord;
+}
+
+const { brand } = Astro.props;
+const plans = getPlansByBrand(brand.id);
+const peers = BRANDS.filter((b) => b.id !== brand.id).slice(0, 4);
+
+function getEffectivePrice(plan: PlanRecord): number {
+  return plan.discountedPrice ?? plan.originalPrice;
+}
+
+function getPlanUnitLabel(p: PlanRecord): string {
+  const eff = getEffectivePrice(p);
+  if (p.billingCycle === 'monthly') {
+    return calcMonthlyPerGB(eff, p.trafficGB).formatted;
+  }
+  if (p.billingCycle === 'annual') {
+    return calcAnnualMonthlyAvg(eff).formatted;
+  }
+  if (p.billingCycle === 'onetime' && p.trafficCycleLabel.includes('总流量')) {
+    return calcOnetimePerGB(p.originalPrice, p.trafficGB).formatted;
+  }
+  return '—';
+}
+
+// 基准套餐（用于同价位品牌对照与选购要点生成）
+const monthlyPlans = plans.filter((p) => p.billingCycle === 'monthly');
+const annualPlans = plans.filter((p) => p.billingCycle === 'annual');
+const onetimePlans = plans.filter((p) => p.billingCycle === 'onetime');
+const pendingPlans = plans.filter((p) => p.billingCycle === 'pending');
+
+const primaryPlan = monthlyPlans[0] ?? onetimePlans[0] ?? annualPlans[0] ?? plans[0];
+const primaryPrice = primaryPlan ? getEffectivePrice(primaryPlan) : 20;
+const targetPeerCycle = primaryPlan?.billingCycle === 'onetime' ? 'onetime' : 'monthly';
+
+// 筛选同计费周期、价格最接近的 4 个不同品牌作为同价位对照
+const samePricePeers: PlanRecord[] = [];
+const seenPeerBrands = new Set<string>([brand.id]);
+const candidatePeerPlans = PLANS.filter(
+  (p) => p.brandId !== brand.id && p.billingCycle === targetPeerCycle,
+).sort((a, b) => Math.abs(getEffectivePrice(a) - primaryPrice) - Math.abs(getEffectivePrice(b) - primaryPrice));
+
+for (const candidate of candidatePeerPlans) {
+  if (!seenPeerBrands.has(candidate.brandId)) {
+    seenPeerBrands.add(candidate.brandId);
+    samePricePeers.push(candidate);
+  }
+  if (samePricePeers.length >= 4) break;
+}
+
+// 基于已收录字段动态生成非虚构的“资料覆盖与选购核对要点”（供非快狸品牌页面渲染）
+const hasUnknownTrafficOrCycle = plans.some(
+  (p) => p.trafficGB === null || p.billingCycle === 'pending' || p.trafficCycleLabel.includes('以结算页为准'),
+);
+
+const suitablePoints: string[] = [];
+if (monthlyPlans.length > 0) {
+  const mp = monthlyPlans[0];
+  const priceText = mp.discountedPrice
+    ? `折后参考 ${formatCNY(mp.discountedPrice)}/月（原价 ${formatCNY(mp.originalPrice)}/月）`
+    : `${formatCNY(mp.originalPrice)}/月`;
+  const trafficText = mp.trafficGB ? `含 ${mp.trafficGB}GB（${mp.trafficCycleLabel}）` : '具体流量额度以结算页为准';
+  suitablePoints.push(
+    `按月灵活付费用户：入门月付“${mp.planName}”为 ${priceText}，${trafficText}，适合希望按月控制预算并测试本地宽带适配度的电脑与手机用户。`,
+  );
+}
+if (annualPlans.length > 0) {
+  const ap = annualPlans[0];
+  const eff = getEffectivePrice(ap);
+  suitablePoints.push(
+    `长期轻量年付用户：提供“${ap.planName}”（${formatCNY(eff)}/年，${calcAnnualMonthlyAvg(eff).formatted}），适合接受按年一次性付款且月耗稳定的用户。`,
+  );
+}
+if (onetimePlans.length > 0) {
+  const op = onetimePlans[0];
+  const gbText = op.trafficGB ? `${op.trafficGB}GB` : '指定额度';
+  suitablePoints.push(
+    `低频备用或间歇使用用户：提供一次性方案“${op.planName}”（${formatCNY(op.originalPrice)}，${gbText}），适合作为主力订阅之外的备用线路。`,
+  );
+}
+if (brand.routeTypes && brand.routeTypes.length > 0) {
+  suitablePoints.push(`明确关注特定线路标注的用户：当前资料标注包含 ${brand.routeTypes.join('、')}。`);
+}
+if (brand.protocols && brand.protocols.length > 0) {
+  suitablePoints.push(`使用支持 ${brand.protocols.join('、')} 协议客户端（如 Clash Verge Rev、v2rayN、Shadowrocket、v2rayNG）的多平台用户。`);
+}
+if (suitablePoints.length < 2) {
+  suitablePoints.push(`希望在 ${brand.featuredPriceLabel} 价位段横向比选、并在下单前通过用户中心核实节点与订阅格式的常规用户。`);
+}
+
+const unsuitablePoints: string[] = [];
+if (onetimePlans.length === 0) {
+  unsuitablePoints.push('需要“一次性买断、不按月清零”永久备用流量包的用户：当前收录记录仅含周期套餐，建议对比提供一次性方案的品牌。');
+}
+if (monthlyPlans.length === 0 && onetimePlans.length > 0) {
+  unsuitablePoints.push('每月流量消耗较高的高频影音或下载用户：当前仅收录一次性不限时方案，高频使用时单位流量成本通常高于常规月付套餐。');
+}
+if (monthlyPlans.length > 0 && monthlyPlans[0].trafficGB !== null && monthlyPlans[0].trafficGB <= 120) {
+  unsuitablePoints.push(
+    `月均流量超过 ${monthlyPlans[0].trafficGB}GB 的重度 4K 影音或多设备云同步用户：入门档额度可能偏紧，建议优先评估更高流量档位或同价位更大流量方案。`,
+  );
+}
+if (hasUnknownTrafficOrCycle) {
+  unsuitablePoints.push('希望在注册前就能看到全部流量重置细则与计费周期说明的用户：本品牌部分套餐参数标注为“以结算页为准”，需登录用户中心二次确认。');
+}
+if (!brand.linkActive) {
+  unsuitablePoints.push('希望直接通过本站 HTTPS 按钮一键跳转注册的用户：因原始登记链接为 HTTP 明文协议，当前已暂停外链跳转按钮。');
+}
+if (unsuitablePoints.length < 2) {
+  unsuitablePoints.push('需要合同级 SLA 独享带宽或明确公开全量节点列表后再下单的企业采购用户：消费级订阅请以实际测试结果为准。');
+}
+
+const limitationPoints: string[] = [];
+if (!brand.protocols || brand.protocols.length === 0) {
+  limitationPoints.push('协议明细：当前资料未公开列明具体代理协议类型，请在用户中心确认所选客户端（Clash / v2ray / Shadowrocket 等）的订阅格式兼容性。');
+} else {
+  limitationPoints.push(`协议与线路：当前资料标注协议为 ${brand.protocols.join('、')}${brand.routeTypes ? `，线路标注为 ${brand.routeTypes.join('、')}` : ''}，实际可用节点分布以订阅下发为准。`);
+}
+if (!brand.deviceLimit) {
+  limitationPoints.push('设备数上限：当前资料未明确标注同时在线设备数量限制，电脑与手机多端共用前建议在套餐说明页确认并发设备规则。');
+} else {
+  limitationPoints.push(`设备数规则：当前资料标注为“${brand.deviceLimit}”，多端共用时仍共享账户总流量额度。`);
+}
+if (brand.coupon.status === 'active' && brand.coupon.code) {
+  limitationPoints.push(`优惠码边界：参考优惠码 ${brand.coupon.code}（${brand.coupon.discountText ?? '结账参考'}），实际折扣比例与适用套餐以结算页为准。`);
+} else if (brand.coupon.status === 'paused_conflict') {
+  limitationPoints.push('优惠活动边界：当前优惠信息以结算页实时显示为准，页面不展示可能存在口径差异的历史优惠码。');
+} else {
+  limitationPoints.push('优惠活动边界：当前资料未收录公开优惠码，请以结算页实际应付金额为准。');
+}
+if (pendingPlans.length > 0 || hasUnknownTrafficOrCycle) {
+  limitationPoints.push('计费与流量细则：部分档位的流量额度、重置方式或计费周期在当前资料中标注为“以结算页为准”，请勿仅凭标价推断规则。');
+}
+if (brand.linkNote) {
+  limitationPoints.push(`入口安全提示：${brand.linkNote}`);
+}
+
+const checkoutConfirmItems: string[] = [
+  `核对所选套餐的计费周期与实付金额（当前收录 ${plans.length} 条方案：${plans.map((p) => `${p.planName}·${p.billingCycleLabel}`).join(' / ')}）。`,
+  hasUnknownTrafficOrCycle
+    ? '在结算页重点确认流量总额度、是否按月/每 30 天刷新，以及是否存在节点计费倍率。'
+    : '在结算页确认流量刷新基准日（自然月 1 日还是开通起每 30 天滚动刷新）及节点计费倍率。',
+  brand.coupon.status === 'active' && brand.coupon.code
+    ? `结账前尝试填入优惠码 ${brand.coupon.code}，核对实付金额是否发生扣减后再支付。`
+    : '确认结算页是否展示限时活动折扣或续费原价说明，避免续费周期价格与预期不符。',
+  `结合自身设备提前确认客户端适配情况：${brand.clientSupportNote}`,
+];
+
+const serviceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: `${brand.name} 网络加速订阅服务`,
+  url: `${SITE.url}/brands/${brand.id}/`,
+  description: brand.tagline,
+  provider: {
+    '@type': 'Organization',
+    name: brand.name,
+  },
+};
+---
+
+<BaseLayout
+  title={`${brand.name}套餐价格、多设备使用条件与资料档案｜翻墙应用指南`}
+  description={`整理${brand.name}最新套餐价格（${brand.featuredPriceLabel}）、计费周期、优惠码参考、桌面与手机客户端适配说明及官网入口。`}
+  ogType="article"
+  jsonLd={serviceSchema}
+>
+  <section class="section-tight">
+    <div class="container" style="max-width: 1080px;">
+      <Breadcrumb items={[{ label: '品牌数据库', href: '/brands/' }, { label: brand.name }]} />
+
+      <AffiliateDisclosure compact={true} />
+
+      <div class="glass-card" style="margin-bottom: 28px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 18px;">
+          <div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px;">
+              <span class="badge">编辑推荐序号 #{String(brand.rank).padStart(2, '0')}</span>
+              {brand.establishedYear && (
+                <span class="badge badge-neutral">开业时间：{brand.establishedYear}</span>
+              )}
+              {brand.deviceLimit && (
+                <span class="badge badge-mint">{brand.deviceLimit}</span>
+              )}
+            </div>
+            <h1 style="margin-bottom: 8px;">{brand.name}品牌资料与套餐档案</h1>
+            <p style="margin: 0; max-width: 64ch;">{brand.tagline}</p>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px; align-items: flex-start;">
+            <div style="font-size: 1.25rem; font-weight: 800; color: var(--brand-deep);">
+              {brand.featuredPriceLabel}
+            </div>
+            <CouponBadge coupon={brand.coupon} brandName={brand.name} />
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <AffiliateLink
+                href={brand.affiliateUrl}
+                active={brand.linkActive}
+                class="btn btn-primary btn-sm"
+                ariaLabel={`前往${brand.name}官网入口`}
+              >
+                前往{brand.name}官网入口
+              </AffiliateLink>
+              <a href="/plans/" class="btn btn-secondary btn-sm">全部套餐对比</a>
+            </div>
+          </div>
+        </div>
+        {brand.linkNote && (
+          <p style="margin: 14px 0 0; font-size: 0.86rem; color: #B45309; background: #FFFBEB; padding: 10px 14px; border-radius: 10px;">
+            安全提示：{brand.linkNote}
+          </p>
+        )}
+      </div>
+
+      <!-- 01. 核心资料摘要 -->
+      <div class="answer-box">
+        <div class="answer-box-title">简明结论与适用参考</div>
+        <p style="margin: 0;">
+          {brand.name}当前收录 <strong>{plans.length} 条</strong>套餐记录，入门参考价格为 <strong>{brand.featuredPriceLabel}</strong>。{brand.clientSupportNote} 下单前建议结合<a href="/guides/dual-check/">电脑与手机共用订阅检查清单</a>确认付款周期、流量重置方式与目标客户端格式。
+        </p>
+      </div>
+
+      <!-- 02. 套餐价格表 -->
+      <h2>{brand.name}套餐价格与计费周期</h2>
+      <p class="table-scroll-hint">提示：小屏可左右滑动查看完整套餐参数。</p>
+      <div class="table-wrap" style="margin-bottom: 32px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>套餐名称</th>
+              <th>收费周期</th>
+              <th>原价</th>
+              <th>折后参考价</th>
+              <th>流量与刷新周期</th>
+              <th>参考单价 / 月均</th>
+            </tr>
+          </thead>
+          <tbody>
+            {plans.map((p) => {
+              const unit = getPlanUnitLabel(p);
+              return (
+                <tr>
+                  <td>
+                    <strong>{p.planName}</strong>
+                    {p.note && <div style="font-size: 0.78rem; color: var(--text-muted);">{p.note}</div>}
+                  </td>
+                  <td><span class="badge badge-neutral">{p.billingCycleLabel}</span></td>
+                  <td>{formatCNY(p.originalPrice)}</td>
+                  <td>
+                    {p.discountedPrice ? (
+                      <strong style="color: var(--brand-deep);">{formatCNY(p.discountedPrice)}</strong>
+                    ) : (
+                      <span style="color: var(--text-muted);">—</span>
+                    )}
+                    {p.discountNote && <div style="font-size: 0.76rem; color: var(--text-muted);">{p.discountNote}</div>}
+                  </td>
+                  <td>{p.trafficGB ? `${p.trafficGB}GB · ${p.trafficCycleLabel}` : p.trafficCycleLabel}</td>
+                  <td>{unit}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 03. 核心亮点与技术参数 -->
+      <div class="grid-2" style="margin-bottom: 32px;">
+        <div class="surface-card">
+          <h3>核心资料要点</h3>
+          <ul>
+            {brand.highlights.map((h) => <li>{h}</li>)}
+          </ul>
+          {brand.protocols && (
+            <p style="font-size: 0.9rem;"><strong>支持协议：</strong>{brand.protocols.join('、')}</p>
+          )}
+          {brand.routeTypes && (
+            <p style="font-size: 0.9rem; margin-bottom: 0;"><strong>线路标注：</strong>{brand.routeTypes.join('、')}</p>
+          )}
+        </div>
+
+        <div class="surface-card">
+          <h3>优惠码与多设备兼容说明</h3>
+          <p style="font-size: 0.92rem;">
+            <strong>优惠状态：</strong>
+            {brand.coupon.status === 'active' && brand.coupon.code
+              ? `资料参考优惠码 ${brand.coupon.code}（${brand.coupon.discountText || '结账参考'}）。`
+              : '当前页面未公开展示优惠码。'}
+            {brand.coupon.conditionNote}
+          </p>
+          <p style="font-size: 0.92rem;">
+            <strong>客户端适配：</strong>{brand.clientSupportNote}
+          </p>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0;">
+            配套工具：<a href="/picker/">用双设备选择器匹配客户端 →</a> · <a href="/knowledge/reset/">每 30 天刷新与自然月区别 →</a>
+          </p>
+        </div>
+      </div>
+
+      {brand.id === 'kuaili' ? (
+        <div style="margin-bottom: 36px;">
+          {/* 快狸深度技术与场景评测模块 */}
+          <div class="glass-card" style="margin-bottom: 28px;">
+            <span class="eyebrow">深度技术与产品线拆解</span>
+            <h2 style="margin-bottom: 10px;">{KUAILI_DEEP_REVIEW.overviewTitle}</h2>
+            <p style="margin-bottom: 22px; color: var(--text-body);">{KUAILI_DEEP_REVIEW.overviewLead}</p>
+
+            <div class="grid-2">
+              {KUAILI_DEEP_REVIEW.architectureHighlights.map((item) => (
+                <div class="surface-card">
+                  <h3 style="margin-bottom: 8px;">{item.title}</h3>
+                  <p style="margin: 0; font-size: 0.92rem;">{item.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 7 档产品线全量拆解 */}
+          <h2 style="margin-bottom: 10px;">快狸 7 款在售套餐全量拆解与账面核算</h2>
+          <p style="color: var(--text-muted); margin-bottom: 18px;">
+            以下严格基于快狸当前在售的 7 条产品线数据核算，区分月付、年付一次性支付、一次性不限时总流量与定制静态住宅 IP，不混淆不同计费周期。
+          </p>
+          <div class="grid-2" style="margin-bottom: 32px;">
+            {KUAILI_DEEP_REVIEW.planAnalyses.map((plan) => (
+              <div class="surface-card" style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+                  <span class="badge">{plan.tierGroup}</span>
+                  <span class="badge badge-mint">{plan.unitCostLabel}</span>
+                </div>
+                <h3 style="margin: 0;">{plan.name}</h3>
+                <div style="font-size: 0.9rem; background: var(--bg-surface-soft); padding: 10px 12px; border-radius: 10px;">
+                  <div><strong>标价与折后：</strong>{plan.originalPriceLabel} ｜ {plan.discountedPriceLabel}</div>
+                  <div><strong>流量与周期：</strong>{plan.trafficLabel}</div>
+                  <div><strong>计费机制：</strong>{plan.billingMechanism}</div>
+                </div>
+                <p style="margin: 0; font-size: 0.9rem;"><strong>典型场景：</strong>{plan.bestFor}</p>
+                <p style="margin: 0; font-size: 0.89rem; color: var(--text-muted);">{plan.decisionNote}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* 跨档位数学账与升级临界点 */}
+          <h2 style="margin-bottom: 14px;">跨档位性价比拐点与组合打法</h2>
+          <div class="grid-2" style="margin-bottom: 32px;">
+            {KUAILI_DEEP_REVIEW.mathAndUpgradeInsights.map((insight) => (
+              <div class="surface-card">
+                <div style="margin-bottom: 8px;">
+                  <span class="badge badge-neutral">{insight.metricTag}</span>
+                </div>
+                <h3 style="margin-bottom: 8px;">{insight.title}</h3>
+                <p style="font-size: 0.92rem; font-weight: 600; color: var(--brand-deep); margin-bottom: 8px;">
+                  {insight.summary}
+                </p>
+                <p style="font-size: 0.9rem; margin: 0;">{insight.detail}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* 多设备客户端兼容矩阵 */}
+          <h2 style="margin-bottom: 8px;">多设备客户端兼容矩阵（VLESS 与 1 倍倍率适配）</h2>
+          <p style="color: var(--text-muted); margin-bottom: 14px;">{KUAILI_DEEP_REVIEW.clientMatrixIntro}</p>
+          <p class="table-scroll-hint">提示：小屏可左右滑动查看完整客户端适配矩阵。</p>
+          <div class="table-wrap" style="margin-bottom: 20px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>客户端</th>
+                  <th>适用平台</th>
+                  <th>内核与核心能力</th>
+                  <th>VLESS 与倍率支持</th>
+                  <th>上手门槛</th>
+                  <th>推荐定位</th>
+                </tr>
+              </thead>
+              <tbody>
+                {KUAILI_DEEP_REVIEW.clientMatrix.map((row) => (
+                  <tr>
+                    <td><strong>{row.client}</strong></td>
+                    <td>{row.platforms}</td>
+                    <td>{row.coreSupport}</td>
+                    <td>{row.vlessAndMultiplier}</td>
+                    <td><span class="badge badge-neutral">{row.setupDifficulty}</span></td>
+                    <td>{row.recommendedRole}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div class="surface-card" style="margin-bottom: 32px;">
+            <h3 style="margin-bottom: 10px;">电脑与手机多端共用实操建议</h3>
+            <ul style="margin: 0; padding-left: 20px;">
+              {KUAILI_DEEP_REVIEW.multiDevicePractice.map((tip) => (
+                <li style="margin-bottom: 6px; font-size: 0.92rem;">{tip}</li>
+              ))}
+            </ul>
+          </div>
+
+          {/* 适合与不太适合人群 + 已知边界 + 下单核对 */}
+          <h2 style="margin-bottom: 14px;">资料覆盖与选购核对要点</h2>
+          <div class="grid-2" style="margin-bottom: 24px;">
+            <div class="surface-card">
+              <h3 style="margin-bottom: 10px;">更适合选择快狸的人群</h3>
+              <ul style="margin: 0; padding-left: 20px;">
+                {KUAILI_DEEP_REVIEW.suitableProfiles.map((p) => (
+                  <li style="margin-bottom: 10px; font-size: 0.92rem;">
+                    <strong>{p.title}：</strong>{p.description}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div class="surface-card">
+              <h3 style="margin-bottom: 10px;">不太适合或需谨慎评估的人群</h3>
+              <ul style="margin: 0; padding-left: 20px;">
+                {KUAILI_DEEP_REVIEW.unsuitableProfiles.map((p) => (
+                  <li style="margin-bottom: 10px; font-size: 0.92rem;">
+                    <strong>{p.title}：</strong>{p.description}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div class="glass-card" style="margin-bottom: 24px;">
+            <h3 style="margin-bottom: 14px;">已知资料边界与客观说明</h3>
+            <div class="grid-2">
+              {KUAILI_DEEP_REVIEW.knownBoundaries.map((b) => (
+                <div class="surface-card">
+                  <strong style="display: block; margin-bottom: 6px; color: var(--text-heading);">{b.topic}</strong>
+                  <p style="font-size: 0.9rem; margin-bottom: 6px;">{b.factSummary}</p>
+                  <p style="font-size: 0.87rem; color: var(--text-muted); margin: 0;"><strong>应对建议：</strong>{b.practicalAdvice}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="surface-card" style="margin-bottom: 24px;">
+            <h3 style="margin-bottom: 12px;">快狸下单前 5 步核对清单</h3>
+            <div class="grid-2">
+              {KUAILI_DEEP_REVIEW.checkoutChecklist.map((c) => (
+                <div style="background: var(--bg-surface-soft); padding: 12px 14px; border-radius: 10px;">
+                  <div style="margin-bottom: 4px;">
+                    <span class="badge" style="margin-right: 6px;">STEP {c.step}</span>
+                    <strong>{c.target}</strong>
+                  </div>
+                  <p style="margin: 0; font-size: 0.89rem; color: var(--text-body);">{c.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div class="glass-card" style="margin-bottom: 32px;">
+          {/* 非快狸品牌：统一呈现真实、非虚构的“资料覆盖与选购核对要点” */}
+          <span class="eyebrow">选购决策参考</span>
+          <h2 style="margin-bottom: 8px;">{brand.name}资料覆盖与选购核对要点</h2>
+          <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 20px;">
+            以下要点均基于本站当前收录的 {brand.name} 套餐与品牌公开字段整理，未公开参数均明确标注由结算页或用户中心核实。
+          </p>
+
+          <div class="grid-2" style="margin-bottom: 20px;">
+            <div class="surface-card">
+              <h3 style="margin-bottom: 10px;">适合人群参考</h3>
+              <ul style="margin: 0; padding-left: 20px;">
+                {suitablePoints.map((pt) => (
+                  <li style="margin-bottom: 8px; font-size: 0.91rem;">{pt}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="surface-card">
+              <h3 style="margin-bottom: 10px;">不太适合或需留意</h3>
+              <ul style="margin: 0; padding-left: 20px;">
+                {unsuitablePoints.map((pt) => (
+                  <li style="margin-bottom: 8px; font-size: 0.91rem;">{pt}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="surface-card">
+              <h3 style="margin-bottom: 10px;">已知资料边界</h3>
+              <ul style="margin: 0; padding-left: 20px;">
+                {limitationPoints.map((pt) => (
+                  <li style="margin-bottom: 8px; font-size: 0.9rem;">{pt}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="surface-card">
+              <h3 style="margin-bottom: 10px;">结算页下单前核对清单</h3>
+              <ol style="margin: 0; padding-left: 20px;">
+                {checkoutConfirmItems.map((pt) => (
+                  <li style="margin-bottom: 8px; font-size: 0.9rem;">{pt}</li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <!-- 同价位品牌横向对照（全品牌通用） -->
+      {samePricePeers.length > 0 && primaryPlan && (
+        <div style="margin-bottom: 32px;">
+          <h2 style="margin-bottom: 8px;">与{brand.name}同价位档品牌横向对照</h2>
+          <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 14px;">
+            以{brand.name}当前代表档位“{primaryPlan.planName}”（{formatCNY(primaryPrice)} / {primaryPlan.billingCycleLabel}）为基准，自动匹配同计费周期内价格最接近的 {samePricePeers.length} 个品牌供横向比选。
+          </p>
+          <p class="table-scroll-hint">提示：小屏可左右滑动查看完整同价位对照表。</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>品牌</th>
+                  <th>对比套餐</th>
+                  <th>计费周期</th>
+                  <th>参考价格</th>
+                  <th>流量与周期</th>
+                  <th>参考单价 / 月均</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="background: rgba(238, 245, 255, 0.55);">
+                  <td><strong>{brand.name}（当前）</strong></td>
+                  <td>{primaryPlan.planName}</td>
+                  <td><span class="badge">{primaryPlan.billingCycleLabel}</span></td>
+                  <td>
+                    <strong style="color: var(--brand-deep);">{formatCNY(primaryPrice)}</strong>
+                    {primaryPlan.discountedPrice && (
+                      <div style="font-size: 0.76rem; color: var(--text-muted);">原价 {formatCNY(primaryPlan.originalPrice)}</div>
+                    )}
+                  </td>
+                  <td>{primaryPlan.trafficGB ? `${primaryPlan.trafficGB}GB · ${primaryPlan.trafficCycleLabel}` : primaryPlan.trafficCycleLabel}</td>
+                  <td>{getPlanUnitLabel(primaryPlan)}</td>
+                </tr>
+                {samePricePeers.map((peerPlan) => {
+                  const eff = getEffectivePrice(peerPlan);
+                  return (
+                    <tr>
+                      <td><a href={`/brands/${peerPlan.brandId}/`}><strong>{peerPlan.brandName}</strong></a></td>
+                      <td>{peerPlan.planName}</td>
+                      <td><span class="badge badge-neutral">{peerPlan.billingCycleLabel}</span></td>
+                      <td>
+                        <strong>{formatCNY(eff)}</strong>
+                        {peerPlan.discountedPrice && (
+                          <div style="font-size: 0.76rem; color: var(--text-muted);">原价 {formatCNY(peerPlan.originalPrice)}</div>
+                        )}
+                      </td>
+                      <td>{peerPlan.trafficGB ? `${peerPlan.trafficGB}GB · ${peerPlan.trafficCycleLabel}` : peerPlan.trafficCycleLabel}</td>
+                      <td>{getPlanUnitLabel(peerPlan)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      <!-- 04. 同平台其他品牌对照 -->
+      <h2>继续对比其他品牌档案</h2>
+      <div class="grid-4" style="margin-bottom: 24px;">
+        {peers.map((p) => (
+          <a href={`/brands/${p.id}/`} class="surface-card" style="display: block; color: inherit;">
+            <span class="badge badge-neutral" style="margin-bottom: 6px;">#{String(p.rank).padStart(2, '0')}</span>
+            <strong style="display: block;">{p.name}</strong>
+            <span style="font-size: 0.84rem; color: var(--brand-deep);">{p.featuredPriceLabel}</span>
+          </a>
+        ))}
+      </div>
+
+      <p style="font-size: 0.84rem; color: var(--text-muted);">
+        资料最近核查日期：{brand.verifiedAt} · 本页数据来自站长实测与最新核对的品牌资料数据库 · 如发现价格或规则变动，欢迎查看<a href="/corrections/">资料纠错与变更记录</a>。
+      </p>
+    </div>
+  </section>
+</BaseLayout>

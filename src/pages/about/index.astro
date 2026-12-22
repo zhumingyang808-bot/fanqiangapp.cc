@@ -1,0 +1,35 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="关于翻墙应用指南｜电脑与手机客户端及多设备订阅资料站"
+  description="了解翻墙应用指南（fanqiangapp.cc）的建站目标、电脑优先定位、客户端资料核查原则与联系方式。"
+>
+  <section class="section-tight">
+    <div class="container" style="max-width: 880px;">
+      <Breadcrumb items={[{ label: '关于本站' }]} />
+      <span class="eyebrow">关于翻墙应用指南</span>
+      <h1>关于翻墙应用指南（fanqiangapp.cc）</h1>
+      <div class="article-prose">
+        <p>
+          <strong>翻墙应用指南</strong>是一个面向中文多设备用户的技术与选型资料站，核心口号为“从电脑到手机，选好应用，用好订阅”。我们以电脑端（Windows、macOS、Linux）为第一优先级，同时覆盖 iPhone / iPad 与 Android 移动端，帮助读者理清软件本身、底层代理核心与网络订阅服务之间的边界。
+        </p>
+        <h2>我们重点解决什么问题</h2>
+        <ul>
+          <li><strong>避免下错安装包与仿冒应用：</strong>逐一标注开源项目的 GitHub 官方仓库与苹果官方商店开发者，区分 x64、ARM64、arm64-v8a 等架构差异。</li>
+          <li><strong>理清电脑与手机协同使用：</strong>通过双设备选择器、横向比较工具、换机备份清单和故障诊断助手，解决“手机能用电脑不能用”“退出后断网”等真实问题。</li>
+          <li><strong>透明对比订阅计费口径：</strong>统一数据源整理 30 家服务商与 40 条套餐记录，严格分开月付、年付折合月均与一次性流量包，避免口径混淆。</li>
+        </ul>
+        <h2>进一步了解</h2>
+        <ul>
+          <li><a href="/methodology/">资料核查与编辑方法</a></li>
+          <li><a href="/disclosure/">商业合作与推荐顺序说明</a></li>
+          <li><a href="/corrections/">资料纠错与变更记录</a></li>
+          <li><a href="/privacy/">隐私说明</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

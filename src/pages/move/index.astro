@@ -1,0 +1,247 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+
+const scenarios = [
+  {
+    id: 'dedicated-reinstall',
+    label: '专用客户端换机、官方渠道重装与账户恢复',
+    items: [
+      '确认当前服务商的官方登录入口与备用访问说明，确保换机后能正常进入用户后台（切勿在公共文档或本页面输入真实密码）。',
+      '记录当前设备正在使用的专用客户端平台与版本号（Windows / macOS / Android 自研端或 iOS Nextin），便于排查兼容性。',
+      '在旧设备卸载或重置前，先关闭客户端内的系统代理或增强模式并正常退出，避免旧机残留断网设置。',
+      '新设备仅通过服务商用户后台或官方说明渠道获取对应芯片架构的安装包，切勿直接拷贝旧电脑程序目录或从第三方下载站获取。',
+      'iOS 换机使用 Nextin 时，核对 App Store 商店地区与原获取账户，安装后按系统提示重新授予 VPN 配置权限。',
+      '新设备完成登录并验证网络连通后，再清理或重置旧设备，同时核对服务商的设备使用规则。',
+    ],
+  },
+  {
+    id: 'win-to-win',
+    label: 'Windows 重装或换新电脑',
+    items: [
+      '记录当前已安装客户端的名称与版本号（如 Clash Verge Rev / v2rayN）及对应下载来源。',
+      '导出订阅链接清单并单独保存在安全的密码管理器，切勿明文发至公开网盘。',
+      '备份自定义分流规则、覆写脚本（Clash Verge Rev 配置目录或 v2rayN 的 guiConfigs）。',
+      '确认服务商后台可正常登录，留存备用入口域名，避免重装后无法找回面板。',
+      '在新系统上先核对 x64 / ARM64 架构，再从 GitHub 官方 Releases 重新下载安装。',
+    ],
+  },
+  {
+    id: 'intel-to-mac',
+    label: 'Intel Mac 迁移至 Apple 芯片 Mac',
+    items: [
+      '不要直接将旧 Intel Mac 的 x64 代理客户端拷贝到 M 芯片 Mac 运行，仅迁移纯文本配置。',
+      '重新下载原生 arm64（Apple Silicon）版本客户端以降低内存占用与耗电。',
+      '如使用 Surge / Stash 等商业应用，提前核对授权绑定的设备名额与解绑规则。',
+      '导出自定义规则与覆写文件后，在新 Mac 首次开启增强模式时按提示授予系统网络扩展权限。',
+    ],
+  },
+  {
+    id: 'iphone-to-iphone',
+    label: 'iPhone 换新 iPhone',
+    items: [
+      '记录购买 Shadowrocket / Stash / Surge 时使用的外区 Apple 账户，不要混用系统 iCloud 账户。',
+      '在旧 iPhone 开启对应客户端的 iCloud 同步，或通过“文件”应用导出配置文件备份。',
+      '确认服务商登录邮箱与密码可正常找回订阅地址，避免旧机抹除后丢失订阅。',
+      '新机在 App Store 登录已购外区账户 →“已购项目”中重新下载正版应用。',
+    ],
+  },
+  {
+    id: 'android-to-android',
+    label: 'Android 换新安卓手机',
+    items: [
+      '核对旧机客户端来源（GitHub Release 或 Google Play），避免跨渠道签名不一致。',
+      '在旧机客户端内导出配置备份或保存订阅链接，勿仅依赖手机厂商一键换机。',
+      '新机优先安装官方 arm64-v8a APK，并在电池设置中为客户端放行后台自启与无限制耗电策略。',
+    ],
+  },
+  {
+    id: 'android-to-iphone',
+    label: 'Android 换用 iPhone',
+    items: [
+      '安卓端开源免费软件无法直接迁移至 iOS，需提前准备外区 Apple 账户并评估 Shadowrocket 或 Stash。',
+      '检查服务商是否同时提供通用订阅或 Clash 订阅，确认 iOS 端可直接导入。',
+      '保留旧安卓机至少 24 小时直至 iPhone 全部验证连通，再执行旧机恢复出厂设置。',
+    ],
+  },
+  {
+    id: 'iphone-to-android',
+    label: 'iPhone 换用 Android',
+    items: [
+      'iOS 端已购软件（如 Shadowrocket）的付费授权无法转移到安卓，但安卓端 v2rayNG / FlClash / Hiddify 均为免费开源。',
+      '在服务商后台复制通用订阅或 Clash 订阅链接，按新客户端格式导入。',
+      '如果原本使用 iCloud 同步自定义规则，先在 iPhone 导出纯文本规则文件再转存至新机。',
+    ],
+  },
+];
+
+const moveGuides = [
+  { href: '/move/new-pc/', title: '更换 Windows 电脑配置迁移' },
+  { href: '/move/new-mac/', title: 'Intel Mac 迁移 Apple 芯片' },
+  { href: '/move/iphone-to-iphone/', title: 'iPhone 换机找不到已购应用' },
+  { href: '/move/android-to-android/', title: 'Android 换机注意事项' },
+  { href: '/move/android-to-iphone/', title: '安卓换苹果应用迁移' },
+  { href: '/move/iphone-to-android/', title: '苹果换安卓购买记录说明' },
+  { href: '/move/old-phone-unavailable/', title: '旧手机丢失后的资料恢复' },
+  { href: '/move/backup-checklist/', title: '恢复出厂设置前备份清单' },
+];
+---
+
+<BaseLayout
+  title="电脑重装与手机换机备份清单｜多设备客户端迁移工具"
+  description="支持专用客户端重装恢复以及 Windows、Mac、iPhone 与 Android 七大换机重装场景的可勾选备份清单，勾选进度仅保存在本地浏览器，支持一键清空与打印。"
+>
+  <section class="section-tight">
+    <div class="container" style="max-width: 1080px;">
+      <Breadcrumb items={[{ label: '换机与备份清单' }]} />
+      <span class="eyebrow">原创交互工具 04 · 仅存本地浏览器，不上传任何数据</span>
+      <h1>电脑重装及手机换机备份清单</h1>
+      <p style="max-width: 72ch; margin-bottom: 24px;">
+        选择你的换机或重装场景，逐项核对并勾选准备事项。勾选状态保存在你的浏览器 <code>localStorage</code> 中，可随时打印或重置。
+      </p>
+
+      <div class="glass-card" style="margin-bottom: 32px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px;">
+          <div style="flex: 1; min-width: 240px;">
+            <label for="move-scenario" style="display:block;font-size:0.86rem;font-weight:700;color:var(--text-heading);margin-bottom:6px;">
+              选择迁移场景
+            </label>
+            <select id="move-scenario" class="select-input">
+              {scenarios.map((s, idx) => (
+                <option value={s.id} selected={idx === 0}>{s.label}</option>
+              ))}
+            </select>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+            <span id="move-progress" class="badge badge-mint">已完成 0 / {scenarios[0].items.length}</span>
+            <button type="button" id="move-clear" class="btn btn-secondary btn-sm">清空勾选</button>
+            <button type="button" id="move-print" class="btn btn-primary btn-sm">打印清单</button>
+          </div>
+        </div>
+
+        <ul id="move-checklist" class="checklist-ul">
+          {scenarios[0].items.map((text, idx) => (
+            <li>
+              <label class="check-row">
+                <input type="checkbox" data-idx={idx} />
+                <span>{text}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <h2>各场景详细迁移指南</h2>
+      <div class="grid-4">
+        {moveGuides.map((g) => (
+          <a href={g.href} class="surface-card" style="display: block; font-weight: 700; color: var(--text-heading); font-size: 0.94rem;">
+            {g.title} →
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ scenarios }}>
+    (function () {
+      const STORAGE_KEY = 'fanqiangapp_move_checklist_v1';
+      const sel = document.getElementById('move-scenario');
+      const ul = document.getElementById('move-checklist');
+      const prog = document.getElementById('move-progress');
+      const clearBtn = document.getElementById('move-clear');
+      const printBtn = document.getElementById('move-print');
+
+      function loadState() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        } catch {
+          return {};
+        }
+      }
+
+      function saveState(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      function render() {
+        const sc = scenarios.find((s) => s.id === sel.value) || scenarios[0];
+        const state = loadState();
+        const checked = state[sc.id] || [];
+        ul.innerHTML = sc.items
+          .map(
+            (text, i) => `
+            <li>
+              <label class="check-row">
+                <input type="checkbox" data-idx="${i}" ${checked.includes(i) ? 'checked' : ''} />
+                <span>${text}</span>
+              </label>
+            </li>`,
+          )
+          .join('');
+        prog.textContent = `已完成 ${checked.length} / ${sc.items.length}`;
+      }
+
+      ul.addEventListener('change', (e) => {
+        if (e.target.tagName !== 'INPUT') return;
+        const scId = sel.value;
+        const state = loadState();
+        const checked = Array.from(ul.querySelectorAll('input:checked')).map((el) => Number(el.dataset.idx));
+        state[scId] = checked;
+        saveState(state);
+        const sc = scenarios.find((s) => s.id === scId);
+        prog.textContent = `已完成 ${checked.length} / ${sc ? sc.items.length : 0}`;
+      });
+
+      sel.addEventListener('change', render);
+      clearBtn.addEventListener('click', () => {
+        const state = loadState();
+        state[sel.value] = [];
+        saveState(state);
+        render();
+      });
+      printBtn.addEventListener('click', () => window.print());
+
+      render();
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .select-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-glass);
+    background: var(--bg-surface);
+    color: var(--text-heading);
+    font-size: 0.95rem;
+    font-family: inherit;
+  }
+  .checklist-ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    cursor: pointer;
+  }
+  .check-row input {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--brand-primary);
+    flex-shrink: 0;
+  }
+</style>

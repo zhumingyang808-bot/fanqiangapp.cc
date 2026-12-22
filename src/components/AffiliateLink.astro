@@ -1,0 +1,34 @@
+---
+interface Props {
+  href: string;
+  active?: boolean;
+  inactiveLabel?: string;
+  class?: string;
+  ariaLabel?: string;
+}
+
+const {
+  href,
+  active = true,
+  inactiveLabel = '入口暂缓开放',
+  class: className = 'btn btn-primary btn-sm',
+  ariaLabel,
+} = Astro.props;
+---
+
+{active ? (
+  <a
+    href={href}
+    target="_blank"
+    rel="sponsored nofollow noopener noreferrer"
+    class={className}
+    aria-label={ariaLabel}
+    data-affiliate-link="true"
+  >
+    <slot />
+  </a>
+) : (
+  <span class="badge badge-neutral" title="原始登记为 HTTP 协议，当前暂停外链跳转">
+    {inactiveLabel}
+  </span>
+)}

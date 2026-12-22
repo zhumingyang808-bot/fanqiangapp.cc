@@ -1,0 +1,50 @@
+---
+import { FOOTER_COLUMNS, SITE } from '@data/site';
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <a href="/" class="brand-logo" style="margin-bottom: 12px;">
+          <img src="/logo.svg" alt="翻墙应用指南 Logo" width="34" height="34" />
+          <span>{SITE.name}</span>
+        </a>
+        <p style="font-size: 0.92rem; color: var(--text-body); max-width: 38ch;">
+          {SITE.tagline} 聚焦 Windows、macOS、Linux 桌面端与 iOS、Android 手机端的客户端选型、官方来源核验、多设备故障排查及订阅套餐对比。
+        </p>
+        <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 0;">
+          资料最近核查：{SITE.updatedAt}
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h3>核心栏目与实用工具</h3>
+        <ul class="footer-links">
+          {FOOTER_COLUMNS.middle.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>关于与站点说明</h3>
+        <ul class="footer-links footer-links-single">
+          {FOOTER_COLUMNS.right.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 {SITE.name}（{SITE.domain}）</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px;">
+        <a href="/sitemap-index.xml">XML Sitemap</a>
+        <a href="/sitemap/">HTML 网站地图</a>
+        <a href="/rss.xml">RSS</a>
+        <a href="/disclosure/">商业披露</a>
+      </div>
+    </div>
+  </div>
+</footer>

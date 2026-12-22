@@ -1,0 +1,31 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('comparisons');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<ArticleLayout
+  title={entry.data.title}
+  h1={entry.data.h1}
+  description={entry.data.description}
+  category={entry.data.category}
+  summaryAnswer={entry.data.summaryAnswer}
+  updatedAt={entry.data.updatedAt}
+  headings={headings}
+  sources={entry.data.sources}
+  relatedLinks={entry.data.relatedLinks}
+  faqs={entry.data.faqs}
+  breadcrumbs={[{ label: '应用对比', href: '/compare/' }, { label: entry.data.h1 }]}
+>
+  <Content />
+</ArticleLayout>

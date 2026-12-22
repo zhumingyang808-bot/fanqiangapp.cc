@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-prod/
+.astro/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Internal docs, audits, reports, backups & release archives
+reports/
+releases/
+backups/
+docs/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

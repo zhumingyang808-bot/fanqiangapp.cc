@@ -1,0 +1,148 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { getCollection } from 'astro:content';
+import { CLIENT_APPS } from '@data/applications';
+import { BRANDS } from '@data/brands';
+
+const knowledge = await getCollection('knowledge');
+const guides = await getCollection('guides');
+const comparisons = await getCollection('comparisons');
+const troubleshooting = await getCollection('troubleshooting');
+const migrations = await getCollection('migrations');
+const dedicated = await getCollection('dedicated');
+---
+
+<BaseLayout
+  title="HTML 网站地图｜翻墙应用指南全站页面索引"
+  description="按平台专题、客户端档案、原创工具、机场品牌、知识库、教程、对比、排障与迁移完整列出翻墙应用指南的全部公开页面。"
+>
+  <section class="section-tight">
+    <div class="container">
+      <Breadcrumb items={[{ label: 'HTML 网站地图' }]} />
+      <span class="eyebrow">全站导航索引</span>
+      <h1>HTML 网站地图</h1>
+
+      <div class="grid-2" style="margin-bottom: 24px;">
+        <div class="surface-card">
+          <h2>核心栏目与平台专题</h2>
+          <ul>
+            <li><a href="/">首页：翻墙软件与梯子推荐，电脑手机怎么选？</a></li>
+            <li><a href="/fanqiang/">翻墙是什么意思？电脑手机翻墙软件与工具选择指南</a></li>
+            <li><a href="/tizi/">梯子推荐与选购指南｜电脑手机梯子怎么选</a></li>
+            <li><a href="/tizi/2027/">2027梯子推荐与翻墙软件选购指南</a></li>
+            <li><a href="/guides/beginner/">新手怎么翻墙？电脑手机软件选择与入门指南</a></li>
+            <li><a href="/science/">科学上网指南｜常见软件、网络原理与使用知识</a></li>
+            <li><a href="/vpn/">VPN推荐与机场对比｜电脑手机应该怎么选</a></li>
+            <li><a href="/dedicated-clients/">专用客户端推荐与使用指南</a></li>
+            {dedicated.map((d) => (
+              <li><a href={`/dedicated-clients/${d.id}/`}>{d.data.h1}</a></li>
+            ))}
+            <li><a href="/desktop/">电脑翻墙软件专题</a></li>
+            <li><a href="/mobile/">手机翻墙 App 专题</a></li>
+            <li><a href="/windows/">Windows 客户端选择</a></li>
+            <li><a href="/macos/">macOS 客户端与芯片兼容</a></li>
+            <li><a href="/linux/">Linux 图形客户端与核心</a></li>
+            <li><a href="/ios/">iPhone / iPad 翻墙 App</a></li>
+            <li><a href="/android/">Android 安卓翻墙 App</a></li>
+          </ul>
+        </div>
+
+        <div class="surface-card">
+          <h2>原创工具与订阅中心</h2>
+          <ul>
+            <li><a href="/picker/">电脑与手机双设备客户端选择器</a></li>
+            <li><a href="/compare/">客户端横向比较工具</a></li>
+            <li><a href="/fix/">多设备故障诊断助手</a></li>
+            <li><a href="/move/">电脑重装与手机换机备份清单</a></li>
+            <li><a href="/ranking/">机场推荐与多设备使用条件</a></li>
+            <li><a href="/plans/">机场套餐价格与订阅费用（40条）</a></li>
+            <li><a href="/brands/">完整机场品牌数据库（30家）</a></li>
+            <li><a href="/knowledge/">网络知识库首页</a></li>
+            <li><a href="/guides/">安装备份与更新教程中心</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 24px;">
+        <div class="surface-card">
+          <h2>客户端档案（{CLIENT_APPS.length} 款）</h2>
+          <ul style="columns: 2; gap: 16px;">
+            {CLIENT_APPS.map((a) => (
+              <li><a href={`/apps/${a.id}/`}>{a.name}</a></li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="surface-card">
+          <h2>网络知识库（{knowledge.length} 篇）</h2>
+          <ul>
+            {knowledge.map((k) => (
+              <li><a href={`/knowledge/${k.id}/`}>{k.data.h1}</a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 24px;">
+        <div class="surface-card">
+          <h2>安装与使用教程（{guides.length} 篇）</h2>
+          <ul>
+            {guides.map((g) => (
+              <li><a href={`/guides/${g.id}/`}>{g.data.h1}</a></li>
+            ))}
+          </ul>
+        </div>
+        <div class="surface-card">
+          <h2>深度横向对比（{comparisons.length} 篇）</h2>
+          <ul>
+            {comparisons.map((c) => (
+              <li><a href={`/compare/${c.id}/`}>{c.data.h1}</a></li>
+            ))}
+          </ul>
+        </div>
+        <div class="surface-card">
+          <h2>换机与备份迁移（{migrations.length} 篇）</h2>
+          <ul>
+            {migrations.map((m) => (
+              <li><a href={`/move/${m.id}/`}>{m.data.h1}</a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 24px;">
+        <div class="surface-card">
+          <h2>故障排查专题（{troubleshooting.length} 篇）</h2>
+          <ul style="columns: 2; gap: 16px;">
+            {troubleshooting.map((t) => (
+              <li><a href={`/fix/${t.id}/`}>{t.data.h1}</a></li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="surface-card">
+          <h2>30 家机场品牌档案</h2>
+          <ul style="columns: 3; gap: 12px;">
+            {BRANDS.map((b) => (
+              <li><a href={`/brands/${b.id}/`}>#{String(b.rank).padStart(2, '0')} {b.name}</a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="surface-card">
+        <h2>关于与政策页面</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px;">
+          <a href="/about/">关于本站</a>
+          <a href="/methodology/">资料核查方法</a>
+          <a href="/disclosure/">商业合作与推荐说明</a>
+          <a href="/corrections/">资料纠错与变更记录</a>
+          <a href="/privacy/">隐私说明</a>
+          <a href="/sitemap-index.xml">XML Sitemap</a>
+          <a href="/rss.xml">RSS 订阅</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

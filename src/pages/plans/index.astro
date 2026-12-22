@@ -1,0 +1,236 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import AffiliateDisclosure from '@components/AffiliateDisclosure.astro';
+import AffiliateLink from '@components/AffiliateLink.astro';
+import { getPlansByCycle, PLANS } from '@data/plans';
+import { getBrandById } from '@data/brands';
+import { calcMonthlyPerGB, calcAnnualMonthlyAvg, calcOnetimePerGB, formatCNY } from '@lib/pricing';
+
+const monthlyPlans = getPlansByCycle('monthly');
+const annualPlans = getPlansByCycle('annual');
+const onetimePlans = getPlansByCycle('onetime');
+const pendingPlans = getPlansByCycle('pending');
+---
+
+<BaseLayout
+  title="便宜梯子与机场套餐价格对比｜月付、年付、一次性全口径表"
+  description="完整收录 30 家服务商共 40 条套餐记录，严格区分月付（29条）、年付（2条）、一次性流量包（7条）及周期待确认项（2条），统一计算每 GB 成本与年付月均。"
+>
+  <section class="section-tight">
+    <div class="container">
+      <Breadcrumb items={[{ label: '套餐价格' }]} />
+      <span class="eyebrow">统一数据源 · 共 {PLANS.length} 条套餐记录</span>
+      <h1>机场套餐价格与订阅费用全口径对照</h1>
+
+      <div class="answer-box">
+        <div class="answer-box-title">阅读价格表的三个原则</div>
+        <p style="margin: 0;">
+          <strong>1. 分周期对比：</strong>月付、年付、一次性流量包严格分表展示，绝不将年付折合月均价写成月付价；
+          <strong>2. 区分总流量与月流量：</strong>一次性不限时套餐在流量周期明确标注为“总流量”时才计算每 GB 成本；
+          <strong>3. 保持固定推荐序：</strong>筛选仅用于隐藏不相关周期，不会改变本站固定品牌顺序。
+        </p>
+      </div>
+
+      <AffiliateDisclosure compact={true} />
+
+      <div class="surface-card" style="margin-bottom: 24px; border-left: 4px solid var(--brand-primary);">
+        <div style="font-weight: 800; color: var(--text-heading); margin-bottom: 6px;">客户端使用方式说明</div>
+        <p style="margin: 0 0 10px; font-size: 0.92rem;">
+          不同服务商的客户端接入方式存在差异：<strong>快狸</strong>在 Windows / macOS / Android 端提供自研专用客户端，在 iOS 端通过 <strong>Nextin</strong> 配套应用使用，不限制同时使用客户端数量；其余服务商的客户端支持范围、协议格式与导入规则，请在购买前以各自用户后台实际说明为准。
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <a href="/dedicated-clients/" class="btn btn-primary btn-sm">查看专用客户端使用指南</a>
+          <a href="/dedicated-clients/privacy/" class="btn btn-secondary btn-sm">阅读安装与隐私安全边界</a>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px;" role="group" aria-label="按计费周期跳转">
+        <a href="#monthly-plans" class="btn btn-primary btn-sm">第一类：月付（{monthlyPlans.length}）</a>
+        <a href="#annual-plans" class="btn btn-secondary btn-sm">第二类：年付（{annualPlans.length}）</a>
+        <a href="#onetime-plans" class="btn btn-secondary btn-sm">第三类：一次性不限时（{onetimePlans.length}）</a>
+        <a href="#pending-plans" class="btn btn-secondary btn-sm">第四类：周期以结算页为准（{pendingPlans.length}）</a>
+      </div>
+
+      <!-- 第一类：月付 -->
+      <h2 id="monthly-plans">第一类：月付套餐（共 {monthlyPlans.length} 条）</h2>
+      <p class="table-scroll-hint">提示：小屏可左右滑动查看完整列。</p>
+      <div class="table-wrap" style="margin-bottom: 38px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>品牌 / 套餐</th>
+              <th>原价</th>
+              <th>条件折后参考价</th>
+              <th>月度流量</th>
+              <th>每 GB 参考成本</th>
+              <th>入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {monthlyPlans.map((plan) => {
+              const brand = getBrandById(plan.brandId)!;
+              const effPrice = plan.discountedPrice ?? plan.originalPrice;
+              const perGB = calcMonthlyPerGB(effPrice, plan.trafficGB);
+              return (
+                <tr>
+                  <td>
+                    <a href={`/brands/${plan.brandId}/`}><strong>{plan.brandName}</strong></a> · {plan.planName}
+                    {plan.discountNote && (
+                      <div style="font-size: 0.78rem; color: var(--text-muted);">{plan.discountNote}</div>
+                    )}
+                  </td>
+                  <td>{formatCNY(plan.originalPrice)}/月</td>
+                  <td>
+                    {plan.discountedPrice ? (
+                      <strong style="color: var(--brand-deep);">{formatCNY(plan.discountedPrice)}/月</strong>
+                    ) : (
+                      <span style="color: var(--text-muted);">—</span>
+                    )}
+                  </td>
+                  <td>{plan.trafficGB ? `${plan.trafficGB}GB（${plan.trafficCycleLabel}）` : plan.trafficCycleLabel}</td>
+                  <td>{perGB.formatted}</td>
+                  <td>
+                    <AffiliateLink href={brand.affiliateUrl} active={brand.linkActive} class="btn btn-soft btn-sm">
+                      官网
+                    </AffiliateLink>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 第二类：年付 -->
+      <h2 id="annual-plans">第二类：年付套餐（共 {annualPlans.length} 条）</h2>
+      <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 12px;">
+        年付套餐需一次性支付全年费用，下方同时列出实际年付金额与折合月均价，不可等同于按月单独购买。
+      </p>
+      <div class="table-wrap" style="margin-bottom: 38px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>品牌 / 套餐</th>
+              <th>原价（年付）</th>
+              <th>折后参考（年付）</th>
+              <th>折合月均</th>
+              <th>流量周期</th>
+              <th>入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {annualPlans.map((plan) => {
+              const brand = getBrandById(plan.brandId)!;
+              const effPrice = plan.discountedPrice ?? plan.originalPrice;
+              const avg = calcAnnualMonthlyAvg(effPrice);
+              return (
+                <tr>
+                  <td>
+                    <a href={`/brands/${plan.brandId}/`}><strong>{plan.brandName}</strong></a> · {plan.planName}
+                    {plan.note && <div style="font-size: 0.78rem; color: var(--text-muted);">{plan.note}</div>}
+                  </td>
+                  <td>{formatCNY(plan.originalPrice)}/年</td>
+                  <td>
+                    {plan.discountedPrice ? (
+                      <strong style="color: var(--brand-deep);">{formatCNY(plan.discountedPrice)}/年</strong>
+                    ) : (
+                      <span style="color: var(--text-muted);">—</span>
+                    )}
+                  </td>
+                  <td><strong>{avg.formatted}</strong></td>
+                  <td>{plan.trafficCycleLabel}</td>
+                  <td>
+                    <AffiliateLink href={brand.affiliateUrl} active={brand.linkActive} class="btn btn-soft btn-sm">
+                      官网
+                    </AffiliateLink>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 第三类：一次性不限时 -->
+      <h2 id="onetime-plans">第三类：一次性不限时流量包（共 {onetimePlans.length} 条）</h2>
+      <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 12px;">
+        一次性流量包仅在资料明确标注“总流量（不限时）”时计算每 GB 成本；部分标注含月度字样的条目保留原始说明，请以结算页重置规则为准。
+      </p>
+      <div class="table-wrap" style="margin-bottom: 38px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>品牌 / 套餐</th>
+              <th>一次性售价</th>
+              <th>标注流量</th>
+              <th>流量周期说明</th>
+              <th>每 GB 参考成本</th>
+              <th>入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {onetimePlans.map((plan) => {
+              const brand = getBrandById(plan.brandId)!;
+              const isConfirmedTotal = plan.trafficCycleLabel.includes('总流量');
+              const perGB = isConfirmedTotal
+                ? calcOnetimePerGB(plan.originalPrice, plan.trafficGB)
+                : { formatted: '以结算页重置规则为准' };
+              return (
+                <tr>
+                  <td>
+                    <a href={`/brands/${plan.brandId}/`}><strong>{plan.brandName}</strong></a> · {plan.planName}
+                    {plan.note && <div style="font-size: 0.78rem; color: var(--text-muted);">{plan.note}</div>}
+                  </td>
+                  <td><strong>{formatCNY(plan.originalPrice)}</strong></td>
+                  <td>{plan.trafficGB ? `${plan.trafficGB}GB` : '以结算页为准'}</td>
+                  <td>{plan.trafficCycleLabel}</td>
+                  <td>{perGB.formatted}</td>
+                  <td>
+                    <AffiliateLink href={brand.affiliateUrl} active={brand.linkActive} class="btn btn-soft btn-sm">
+                      官网
+                    </AffiliateLink>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 第四类：计费周期以结算页为准 -->
+      <h2 id="pending-plans">第四类：计费周期以结算页为准（共 {pendingPlans.length} 条）</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>品牌 / 套餐</th>
+              <th>标示金额</th>
+              <th>流量与周期说明</th>
+              <th>备注</th>
+              <th>入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pendingPlans.map((plan) => {
+              const brand = getBrandById(plan.brandId)!;
+              return (
+                <tr>
+                  <td><a href={`/brands/${plan.brandId}/`}><strong>{plan.brandName}</strong></a> · {plan.planName}</td>
+                  <td><strong>{formatCNY(plan.originalPrice)}</strong></td>
+                  <td>{plan.trafficGB ? `${plan.trafficGB}GB · ${plan.trafficCycleLabel}` : plan.trafficCycleLabel}</td>
+                  <td style="font-size: 0.85rem;">{plan.note || '购买前请核对结算页周期与流量细则'}</td>
+                  <td>
+                    <AffiliateLink href={brand.affiliateUrl} active={brand.linkActive} class="btn btn-soft btn-sm">
+                      官网
+                    </AffiliateLink>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

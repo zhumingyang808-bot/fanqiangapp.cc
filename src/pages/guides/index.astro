@@ -1,0 +1,34 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { getCollection } from 'astro:content';
+
+const entries = await getCollection('guides');
+---
+
+<BaseLayout
+  title="安装、备份与更新教程中心｜Windows、Mac、Linux、iPhone、Android 操作指南"
+  description="汇总电脑与手机翻墙软件的安装包架构区分、正版来源核查、多设备共用订阅检查清单、更新前备份与报错记录教程。"
+>
+  <section class="section-tight">
+    <div class="container">
+      <Breadcrumb items={[{ label: '教程中心' }]} />
+      <span class="eyebrow">实操指南 · 共 {entries.length} 篇专题教程</span>
+      <h1>安装、备份与更新教程中心</h1>
+      <p style="max-width: 72ch; margin-bottom: 28px;">
+        围绕“不装错架构包、不误下仿冒软件、更新前做好备份、多端共用不冲突”四大高频实操任务编写。
+      </p>
+
+      <div class="grid-2">
+        {entries.map((entry) => (
+          <a href={`/guides/${entry.id}/`} class="glass-card" style="display: flex; flex-direction: column; gap: 10px; color: inherit;">
+            <span class="badge">{entry.data.category}</span>
+            <h2 style="margin: 0; font-size: 1.22rem;">{entry.data.h1}</h2>
+            <p style="margin: 0; font-size: 0.92rem; flex: 1;">{entry.data.summaryAnswer}</p>
+            <span style="font-weight: 700; color: var(--brand-primary); font-size: 0.9rem;">查看步骤 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

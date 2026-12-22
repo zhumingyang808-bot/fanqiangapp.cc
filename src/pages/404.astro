@@ -1,0 +1,29 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到（404）｜翻墙应用指南"
+  description="你访问的页面不存在或地址已变更，请返回首页或通过站内搜索查找客户端、教程与品牌资料。"
+  noindex={true}
+  pagefindIgnore={true}
+>
+  <section class="section">
+    <div class="container" style="max-width: 720px; text-align: center;">
+      <div class="glass-card" style="padding: 44px 28px;">
+        <span class="eyebrow">HTTP 404</span>
+        <h1>找不到你要访问的页面</h1>
+        <p style="margin-bottom: 24px;">
+          该地址可能已调整或输入有误。你可以从下方直接进入核心栏目，或使用站内搜索查找客户端与教程。
+        </p>
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+          <a href="/" class="btn btn-primary">返回首页</a>
+          <a href="/search/" class="btn btn-secondary">站内搜索</a>
+          <a href="/apps/" class="btn btn-soft">客户端中心</a>
+          <a href="/ranking/" class="btn btn-soft">机场推荐</a>
+          <a href="/fix/" class="btn btn-soft">故障排查</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
